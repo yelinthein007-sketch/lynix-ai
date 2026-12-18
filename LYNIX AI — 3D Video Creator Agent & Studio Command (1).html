@@ -1,0 +1,2882 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LYNIX AI — 3D Video Creator Agent &amp; Studio Command</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #030307;
+      --bg-panel: rgba(11, 13, 26, 0.80);
+      --cyan: #38bdf8;
+      --blue: #5b8cff;
+      --purple: #a855f7;
+      --violet: #c084fc;
+      --border: rgba(110, 168, 254, 0.22);
+      --border-bright: rgba(56, 189, 248, 0.48);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: #eef2ff;
+      font-family: 'Inter', 'Noto Sans Myanmar', 'Padauk', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[lang="my"] body {
+      font-family: 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', 'Inter', system-ui, sans-serif;
+    }
+    .font-hud { font-family: 'Orbitron', 'Inter', sans-serif; letter-spacing: 0.06em; }
+    .font-mono-hud { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+    /* Unified LYNIX AI Cosmic Grid */
+    .lynix-bg {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.14), transparent 46%),
+        radial-gradient(circle at 86% 20%, rgba(168, 85, 247, 0.13), transparent 44%),
+        radial-gradient(circle at 52% 92%, rgba(91, 140, 255, 0.09), transparent 48%),
+        linear-gradient(rgba(91, 140, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(91, 140, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(92deg, #7dd3fc 0%, #60a5fa 44%, #c084fc 84%, #e879f9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* HUD Glass Card */
+    .hud-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255,255,255,0.04);
+      position: relative;
+      transition: border-color 0.2s ease;
+    }
+    .hud-card:hover {
+      border-color: rgba(110, 168, 254, 0.36);
+    }
+    .hud-card::before, .hud-card::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+    .hud-card::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid rgba(56, 189, 248, 0.72);
+      border-left: 2px solid rgba(56, 189, 248, 0.72);
+      border-top-left-radius: 10px;
+    }
+    .hud-card::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid rgba(168, 85, 247, 0.72);
+      border-right: 2px solid rgba(168, 85, 247, 0.72);
+      border-bottom-right-radius: 10px;
+    }
+
+    .hud-btn {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 52%, #a855f7 100%);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #fff;
+      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.22);
+      transition: all 0.2s ease;
+    }
+    .hud-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(168, 85, 247, 0.35), 0 0 18px rgba(56, 189, 248, 0.28);
+      filter: brightness(1.06);
+    }
+
+    .nav-item {
+      border: 1px solid transparent;
+      color: #94a3b8;
+      transition: all 0.18s ease;
+    }
+    .nav-item:hover {
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.22);
+    }
+    .nav-item.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(168, 85, 247, 0.20));
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.16);
+    }
+
+    .state-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: #94a3b8;
+      transition: all 0.2s ease;
+    }
+    .state-pill:hover { color: #e2e8f0; border-color: var(--border-bright); }
+    .state-pill.active {
+      color: #fff;
+      border-color: rgba(56, 189, 248, 0.7);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.26));
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Floating LYNIX AI Launcher Orb */
+    .launcher-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 16px 6px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: rgba(8, 10, 22, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.26), 0 0 18px rgba(168, 85, 247, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .launcher-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.75), 0 0 32px rgba(56, 189, 248, 0.42), 0 0 26px rgba(168, 85, 247, 0.35);
+    }
+
+    /* Summoned Agent Overlay */
+    .agent-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(2, 2, 7, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .agent-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .agent-shell {
+      width: min(100%, 660px);
+      max-height: 92vh;
+      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16), rgba(9, 11, 24, 0.96) 54%);
+      border: 1px solid rgba(110, 168, 254, 0.36);
+      border-radius: 26px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.82), 0 0 60px rgba(56, 189, 248, 0.14), 0 0 60px rgba(168, 85, 247, 0.14);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(18px) scale(0.95);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .agent-overlay.open .agent-shell {
+      transform: translateY(0) scale(1);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+    .status-dot.thinking { background: #a855f7; box-shadow: 0 0 12px #a855f7; }
+    .status-dot.speaking { background: #22d3ee; box-shadow: 0 0 12px #22d3ee; }
+    .status-dot.listening { background: #f472b6; box-shadow: 0 0 12px #f472b6; }
+
+    .msg {
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      word-wrap: break-word;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      color: #e8f1ff;
+      border-bottom-left-radius: 6px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.42), rgba(168, 85, 247, 0.42));
+      border: 1px solid rgba(192, 132, 252, 0.36);
+      color: #fff;
+      border-bottom-right-radius: 6px;
+    }
+
+    .icon-btn-active {
+      background: rgba(244, 114, 182, 0.24) !important;
+      border-color: #f472b6 !important;
+      color: #fbcfe8 !important;
+      box-shadow: 0 0 18px rgba(244, 114, 182, 0.35);
+    }
+
+    input[type="range"].hud-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.28));
+      outline: none;
+    }
+    input[type="range"].hud-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #38bdf8;
+      border: 2px solid #030307;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      cursor: pointer;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      background: rgba(11, 16, 36, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #eef2ff;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(168, 85, 247, 0.22);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.25s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #030307; }
+    ::-webkit-scrollbar-thumb { background: rgba(91, 140, 255, 0.35); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.55); }
+  </style>
+</head>
+<body class="lynix-bg min-h-screen flex flex-col">
+
+  <!-- TOP TELEMETRY NAVBAR -->
+  <header class="sticky top-0 z-40 border-b border-sky-400/20 bg-[#04050c]/88 backdrop-blur-xl">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Button (Summons LYNIX AI) -->
+      <button id="navBrandBtn" type="button" class="flex items-center gap-2.5 min-w-0 p-1 pr-2.5 rounded-full hover:bg-sky-500/10 transition text-left" title="Summon LYNIX AI (Ctrl+K)">
+        <div class="w-10 h-10 rounded-full overflow-hidden bg-black border border-sky-400/45 shadow-[0_0_18px_rgba(56,189,248,0.28)] shrink-0 flex items-center justify-center">
+          <canvas id="navOrbCanvas" width="80" height="80" class="w-10 h-10 block"></canvas>
+        </div>
+        <div class="min-w-0">
+          <div class="font-hud text-sm sm:text-base font-bold gradient-text truncate">LYNIX AI</div>
+          <div class="text-[10px] text-slate-400 flex items-center gap-1.5 truncate">
+            <span class="inline-flex items-center gap-1 text-emerald-400 font-mono-hud"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>ONLINE</span>
+            <span class="hidden sm:inline text-slate-600">|</span>
+            <span id="active-agent-badge" class="font-mono-hud text-sky-200 truncate">[Manager] Active</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- Pipeline progress pill -->
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full border border-sky-400/25 bg-slate-950/70">
+          <span class="text-[10px] font-mono-hud text-slate-400">PIPELINE</span>
+          <div class="w-20 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="top-progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="top-progress-text" class="text-[11px] font-mono-hud text-sky-300 font-semibold">0%</span>
+        </div>
+
+        <!-- Bilingual Toggle (EN / မြန်မာ) -->
+        <div class="inline-flex items-center bg-white/5 border border-sky-400/25 rounded-full p-0.5 gap-0.5" role="group" aria-label="Language switch">
+          <button id="langEn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition bg-gradient-to-r from-sky-500/30 to-purple-500/30 text-white">EN</button>
+          <button id="langMy" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition text-slate-400 hover:text-white">မြန်မာ</button>
+        </div>
+
+        <!-- Clock -->
+        <div id="hud-clock" class="hidden lg:block font-mono-hud text-xs text-slate-300 px-2 py-1 rounded border border-slate-800 bg-slate-950/60">--:--:--</div>
+
+        <!-- SFX Toggle -->
+        <button id="audio-toggle-btn" type="button" title="Toggle HUD Sound Effects" class="px-2 py-1.5 rounded-lg border border-sky-400/25 bg-slate-950/70 text-slate-300 hover:text-sky-300 hover:border-sky-400/60 transition flex items-center gap-1 text-xs">
+          <i id="audio-icon" data-lucide="volume-x" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Prompt Modal Button -->
+        <button id="open-prompt-btn" type="button" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-400/35 bg-purple-500/15 text-purple-200 hover:bg-purple-500/25 transition text-xs font-medium">
+          <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+          <span data-i18n="navPrompt">Prompt</span>
+        </button>
+
+        <!-- Summon CTA -->
+        <button id="navSummonBtn" type="button" class="hud-btn px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">
+          <span>✦</span>
+          <span data-i18n="summonBtn">Summon LYNIX</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SHELL -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto flex flex-col lg:flex-row">
+
+    <!-- NAVIGATION RAIL -->
+    <nav class="lg:w-60 shrink-0 border-b lg:border-b-0 lg:border-r border-sky-400/15 bg-[#04060f]/75 backdrop-blur-sm p-2 lg:p-3">
+      <div class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
+        <button data-tab="hub" class="nav-item active flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap">
+          <i data-lucide="radar" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="tabHub">Command Hub</span>
+        </button>
+        <button data-tab="agent" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap">
+          <i data-lucide="brain-circuit" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="tabAgent">Specialist Agent</span>
+        </button>
+        <button data-tab="workflow" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap justify-between">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="workflow" class="w-4 h-4 shrink-0"></i>
+            <span data-i18n="tabWorkflow">7-Step Workflow</span>
+          </span>
+          <span id="nav-workflow-badge" class="hidden lg:inline-block text-[10px] font-mono-hud px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">0/7</span>
+        </button>
+        <button data-tab="armory" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap">
+          <i data-lucide="wrench" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="tabArmory">Free OSS Armory</span>
+        </button>
+        <button data-tab="specs" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap">
+          <i data-lucide="maximize-2" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="tabSpecs">Platform Spec Lab</span>
+        </button>
+        <button data-tab="qa" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap">
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="tabQa">QA &amp; Export</span>
+        </button>
+      </div>
+
+      <!-- Mini Project Status Panel on Desktop -->
+      <div class="hidden lg:block mt-6 p-3.5 rounded-2xl border border-sky-400/20 bg-slate-950/65 space-y-2.5">
+        <div class="text-[10px] font-hud gradient-text uppercase tracking-widest" data-i18n="activeMission">Active Mission</div>
+        <div id="sidebar-project-title" class="text-xs font-medium text-slate-200 line-clamp-2">No active brief yet</div>
+        <div class="flex items-center justify-between text-[11px] font-mono-hud">
+          <span class="text-slate-400">GATE:</span>
+          <span id="sidebar-gate-badge" class="text-sky-300">DRAFT-ONLY</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="sidebar-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-purple-500 transition-all duration-300" style="width:0%"></div>
+        </div>
+        <div class="text-[10px] text-slate-500 leading-relaxed flex items-center gap-1.5">
+          <span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-mono-hud text-slate-300">Ctrl+K</span>
+          <span data-i18n="shortcutQuick">to summon LYNIX AI</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 p-3 sm:p-5 lg:p-6 pb-24 overflow-y-auto min-w-0">
+
+      <!-- ===================================== -->
+      <!-- TAB 1: COMMAND HUB (3D ORB + BRIEF)   -->
+      <!-- ===================================== -->
+      <section id="tab-hub" class="tab-panel space-y-5">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <!-- Left: Interactive 3D Particle Wave Orb -->
+          <div class="xl:col-span-5 hud-card rounded-2xl p-5 flex flex-col items-center justify-between text-center min-h-[380px]">
+            <div class="w-full flex items-center justify-between text-[10px] font-mono-hud text-sky-300/80">
+              <span>LYNIX // 3D PARTICLE MESH</span>
+              <span id="core-status-label" class="text-emerald-400">STANDBY READY</span>
+            </div>
+
+            <div class="relative w-full flex flex-col items-center justify-center my-1">
+              <div class="absolute w-52 h-52 rounded-full bg-gradient-to-tr from-sky-500/20 via-indigo-500/15 to-purple-500/20 blur-3xl pointer-events-none"></div>
+              <canvas id="heroOrbCanvas" width="760" height="580" class="relative z-10 w-full max-w-[340px] h-[240px] cursor-grab active:cursor-grabbing touch-none block"></canvas>
+              <div class="-mt-2 relative z-10">
+                <h1 class="font-hud text-2xl sm:text-3xl font-bold gradient-text">LYNIX AI</h1>
+                <p class="text-[10px] tracking-[0.26em] uppercase text-slate-400 mt-0.5" data-i18n="heroRole">3D Video Creator &amp; Service Agent</p>
+              </div>
+              <div class="flex flex-wrap justify-center gap-1.5 mt-3.5 relative z-10">
+                <button type="button" class="state-pill active px-3 py-1 rounded-full text-[11px] font-medium" data-state="idle" data-i18n="stateIdle">Idle</button>
+                <button type="button" class="state-pill px-3 py-1 rounded-full text-[11px] font-medium" data-state="listening" data-i18n="stateListen">Listening</button>
+                <button type="button" class="state-pill px-3 py-1 rounded-full text-[11px] font-medium" data-state="thinking" data-i18n="stateThink">Thinking</button>
+                <button type="button" class="state-pill px-3 py-1 rounded-full text-[11px] font-medium" data-state="speaking" data-i18n="stateSpeak">Speaking</button>
+              </div>
+            </div>
+
+            <div class="w-full pt-3 mt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono-hud text-slate-400">
+              <span>PIPELINE: <strong id="core-percent" class="text-sky-300">0%</strong></span>
+              <span id="core-stage-name" class="text-purple-300">STAGE 01</span>
+            </div>
+          </div>
+
+          <!-- Right: Video Production Brief Initializer -->
+          <div class="xl:col-span-7 hud-card rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="font-hud text-sm sm:text-base font-bold gradient-text flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
+                    <span data-i18n="initTitle">INITIALIZE VIDEO PRODUCTION</span>
+                  </h2>
+                  <p class="text-xs text-slate-400 mt-1" data-i18n="initDesc">Define your video mission. LYNIX AI builds your tailored step-by-step free open-source pipeline instantly.</p>
+                </div>
+                <span class="text-[10px] font-mono-hud px-2 py-1 rounded-full border border-amber-400/40 bg-amber-500/10 text-amber-300 shrink-0">DRAFT-ONLY</span>
+              </div>
+
+              <div class="space-y-4">
+                <div>
+                  <label for="brief-title" class="block text-xs font-mono-hud text-sky-200/90 mb-1.5" data-i18n="labelTopic">VIDEO TOPIC / TITLE</label>
+                  <input id="brief-title" type="text" placeholder="e.g., 5 Free Open-Source AI Video Tools That Replace Paid Subscriptions"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-sky-400/30 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400/40" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="brief-style" class="block text-xs font-mono-hud text-sky-200/90 mb-1.5" data-i18n="labelStyle">EDITING DESIGN STYLE</label>
+                    <select id="brief-style" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/90 border border-sky-400/30 text-sm text-white focus:outline-none focus:border-sky-400">
+                      <option value="Fast-Paced Viral Hook">Fast-Paced Viral Hook (0–3s Retention)</option>
+                      <option value="Cinematic Storytelling">Cinematic Storytelling &amp; Grading</option>
+                      <option value="Faceless Documentary">Faceless YouTube Documentary</option>
+                      <option value="Talking Head Authority">Talking Head Authority + Kinetic Text</option>
+                      <option value="3D Motion Explainer">3D / Motion Graphics Explainer (Blender)</option>
+                      <option value="Product Showcase">High-Energy Product / App Showcase</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="brief-duration" class="block text-xs font-mono-hud text-sky-200/90 mb-1.5" data-i18n="labelDuration">TARGET LENGTH</label>
+                    <select id="brief-duration" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/90 border border-sky-400/30 text-sm text-white focus:outline-none focus:border-sky-400">
+                      <option value="21-34s (Short Viral)">21–34 sec (TikTok / Reels sweet spot)</option>
+                      <option value="45-60s (Universal Vertical)">45–60 sec (Universal 9:16)</option>
+                      <option value="90-180s (Deep Short)">90–180 sec (YouTube Shorts max 3 min)</option>
+                      <option value="8-12 min (YouTube Long)">8–12 min (YouTube 16:9 Long-Form)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="text-xs font-mono-hud text-sky-200/90 mb-2" data-i18n="labelPlatforms">TARGET SOCIAL PLATFORMS</div>
+                  <div id="platform-selector-grid" class="flex flex-wrap gap-2"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-sky-400/15 flex flex-wrap items-center justify-between gap-3">
+              <button id="launch-sequence-btn" type="button" class="hud-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-hud font-bold flex items-center gap-2">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span data-i18n="btnLaunch">LAUNCH WORKFLOW</span>
+              </button>
+              <div class="flex flex-wrap gap-2">
+                <button id="quick-demo-btn" type="button" class="px-3.5 py-2 rounded-full border border-slate-700 text-xs text-slate-300 hover:text-sky-200 hover:border-sky-400/45 transition" data-i18n="btnSample">
+                  Load Sample Project
+                </button>
+                <button id="heroSummonBtn" type="button" class="px-3.5 py-2 rounded-full border border-purple-400/40 bg-purple-500/15 text-xs text-purple-200 hover:bg-purple-500/25 transition">
+                  ✦ <span data-i18n="btnTalk">Talk to LYNIX</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="hud-card rounded-2xl p-4">
+            <div class="text-[11px] font-mono-hud text-slate-400 flex items-center justify-between">
+              <span data-i18n="kpiTools">FREE OSS TOOLS</span>
+              <i data-lucide="package-open" class="w-4 h-4 text-sky-400"></i>
+            </div>
+            <div id="kpi-tools-count" class="font-hud text-2xl font-bold text-white mt-1.5">19</div>
+            <div class="text-[11px] text-emerald-400 mt-1">Zero watermark &amp; OSS stack</div>
+          </div>
+          <div class="hud-card rounded-2xl p-4">
+            <div class="text-[11px] font-mono-hud text-slate-400 flex items-center justify-between">
+              <span data-i18n="kpiPlatforms">PLATFORMS</span>
+              <i data-lucide="share-2" class="w-4 h-4 text-purple-400"></i>
+            </div>
+            <div class="font-hud text-2xl font-bold text-white mt-1.5">8</div>
+            <div class="text-[11px] text-slate-400 mt-1">2026 specs &amp; safe zones</div>
+          </div>
+          <div class="hud-card rounded-2xl p-4">
+            <div class="text-[11px] font-mono-hud text-slate-400 flex items-center justify-between">
+              <span data-i18n="kpiWorkflow">WORKFLOW STAGES</span>
+              <i data-lucide="list-checks" class="w-4 h-4 text-sky-400"></i>
+            </div>
+            <div id="kpi-stages-done" class="font-hud text-2xl font-bold gradient-text mt-1.5">0 / 7</div>
+            <div class="text-[11px] text-slate-400 mt-1">Concept to 7-day review</div>
+          </div>
+          <div class="hud-card rounded-2xl p-4">
+            <div class="text-[11px] font-mono-hud text-slate-400 flex items-center justify-between">
+              <span data-i18n="kpiLessons">LESSONS LOGGED</span>
+              <i data-lucide="database" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div id="kpi-lessons-count" class="font-hud text-2xl font-bold text-amber-300 mt-1.5">3</div>
+            <div class="text-[11px] text-slate-400 mt-1">Persistent `/lessons.md`</div>
+          </div>
+        </div>
+
+        <!-- Active Production Blueprint Banner -->
+        <div id="active-brief-banner" class="hud-card rounded-2xl p-5 hidden">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div>
+              <div class="text-[11px] font-mono-hud text-emerald-400 uppercase tracking-wider">[Manager] Active Production Blueprint Ready</div>
+              <h3 id="banner-title" class="text-lg font-bold text-white mt-0.5">—</h3>
+              <div id="banner-meta" class="text-xs text-slate-400 mt-1 flex flex-wrap gap-2"></div>
+            </div>
+            <button id="go-to-workflow-btn" type="button" class="hud-btn px-4 py-2 rounded-full text-xs font-medium flex items-center gap-1.5">
+              Open 7-Step Workflow <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="banner-recommendations" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3"></div>
+        </div>
+
+        <!-- Brand & Capabilities Snapshot (from Lynis project) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="hud-card rounded-2xl p-4">
+            <div class="text-sky-300 text-lg mb-1.5">✦</div>
+            <h3 class="text-sm font-bold text-white" data-i18n="feat1Title">Instant 3D Summon</h3>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="feat1Desc">Click the navbar logo, floating orb launcher, or press Ctrl+K to summon LYNIX AI with voice &amp; bilingual chat anytime.</p>
+          </div>
+          <div class="hud-card rounded-2xl p-4">
+            <div class="text-purple-300 text-lg mb-1.5">◉</div>
+            <h3 class="text-sm font-bold text-white" data-i18n="feat2Title">Reactive Particle States</h3>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="feat2Desc">Drag to orbit the 3D wave mesh. Speed, wave amplitude, and cyan-to-purple glow shift for Listening, Thinking, and Speaking.</p>
+          </div>
+          <div class="hud-card rounded-2xl p-4">
+            <div class="text-emerald-300 text-lg mb-1.5">⇄</div>
+            <h3 class="text-sm font-bold text-white" data-i18n="feat3Title">Bilingual EN / မြန်မာ</h3>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="feat3Desc">Switch effortlessly between English and Myanmar with optional browser microphone voice input inside the LYNIX overlay.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 2: SPECIALIST AGENT               -->
+      <!-- ===================================== -->
+      <section id="tab-agent" class="tab-panel hidden space-y-5">
+        <div class="hud-card rounded-2xl p-5 flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-3xl">
+            <div class="text-[11px] font-mono-hud text-sky-400 uppercase tracking-widest">LYNIX AI // SPECIALIST CORE</div>
+            <h2 class="font-hud text-xl font-bold text-white mt-1">Master World Video Creator &amp; 3D Service Agent</h2>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Combines a 24/7 bilingual 3D service interface with a world-class creative video director, NLE editor, colorist, motion designer, sound engineer, and social growth strategist—orchestrating 6 specialist sub-agents with zero paid lock-in.
+            </p>
+          </div>
+          <button id="copy-agent-prompt-inline" type="button" class="hud-btn px-4 py-2 rounded-full text-xs font-medium flex items-center gap-2 shrink-0">
+            <i data-lucide="copy" class="w-4 h-4"></i> Copy Master Prompt
+          </button>
+        </div>
+
+        <div>
+          <h3 class="font-hud text-xs gradient-text tracking-widest uppercase mb-3">Specialist Sub-Agent Team</h3>
+          <div id="subagents-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div class="hud-card rounded-2xl p-5">
+          <div class="mb-4">
+            <h3 class="font-hud text-sm font-bold text-sky-300">CREATIVE EDITING MASTERY MATRIX</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Select any craft discipline to inspect pro editing rules and free open-source tool pairings.</p>
+          </div>
+          <div id="mastery-pills" class="flex flex-wrap gap-2 mb-4"></div>
+          <div id="mastery-detail" class="rounded-xl border border-sky-400/25 bg-slate-950/75 p-4 sm:p-5"></div>
+        </div>
+
+        <div class="hud-card rounded-2xl p-5">
+          <h3 class="font-hud text-sm font-bold text-sky-300 mb-3">6-LAYER AGENTIC ARCHITECTURE</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+              <div class="text-[11px] font-mono-hud text-sky-400">01 // LLM ROUTER</div>
+              <div class="text-sm font-semibold text-white mt-1">Primary + Failover</div>
+              <p class="text-xs text-slate-400 mt-1">FreeLLMAPI (<code class="text-sky-200">localhost:3001/v1</code>) primary with Hugging Face Router (<code class="text-sky-200">router.huggingface.co/v1</code>) failover.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+              <div class="text-[11px] font-mono-hud text-sky-400">02 // TOOLS &amp; MCP</div>
+              <div class="text-sm font-semibold text-white mt-1">Open-Source Video Stack</div>
+              <p class="text-xs text-slate-400 mt-1">Kdenlive, Shotcut, Blender, Natron, FFmpeg 8.0 + Whisper, ComfyUI, MoneyPrinterTurbo, Chatterbox TTS.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+              <div class="text-[11px] font-mono-hud text-sky-400">03 // MEMORY</div>
+              <div class="text-sm font-semibold text-white mt-1">Persistent Brain</div>
+              <p class="text-xs text-slate-400 mt-1">Maintains <code class="text-sky-200">AGENT_BRAIN.md</code> and <code class="text-sky-200">/lessons.md</code> for brand voice and workflow lessons.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+              <div class="text-[11px] font-mono-hud text-sky-400">04 // ORCHESTRATION</div>
+              <div class="text-sm font-semibold text-white mt-1">7-Stage State Machine</div>
+              <p class="text-xs text-slate-400 mt-1">Research → Script → Assets → Edit → Finish → QA Gate → Export &amp; 7-Day Review.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+              <div class="text-[11px] font-mono-hud text-sky-400">05 // 3D INTERFACE</div>
+              <div class="text-sm font-semibold text-white mt-1">LYNIX AI Orb &amp; HUD</div>
+              <p class="text-xs text-slate-400 mt-1">Interactive 3D particle wave orb, floating launcher, bilingual voice/chat modal, and embed snippet.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+              <div class="text-[11px] font-mono-hud text-sky-400">06 // EVAL &amp; SAFETY</div>
+              <div class="text-sm font-semibold text-white mt-1">HITL Approval Gate</div>
+              <p class="text-xs text-slate-400 mt-1">1–10 QA rubric (<code class="text-purple-300">temp: 0.3</code>), rights check, AI disclosure reminder, and <code class="text-amber-300">PENDING_HUMAN_APPROVAL</code>.</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3">
+            Note: This preview runs fully in your browser using sample templates and local browser storage; it cannot connect directly to your private FreeLLMAPI server from here. Export the JSON/config templates in QA &amp; Export to wire them into n8n.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 3: 7-STEP WORKFLOW                -->
+      <!-- ===================================== -->
+      <section id="tab-workflow" class="tab-panel hidden space-y-5">
+        <div class="hud-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-[11px] font-mono-hud text-sky-400 uppercase tracking-widest">END-TO-END PRODUCTION PIPELINE</div>
+            <h2 id="workflow-project-heading" class="font-hud text-lg font-bold text-white mt-0.5">Step-by-Step Video Production Workflow</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Check off every task from initial research through final export and 7-day analytics review.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="wf-prev-btn" type="button" class="px-3 py-2 rounded-full border border-slate-700 text-xs text-slate-300 hover:border-sky-400/50 transition flex items-center gap-1">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
+            </button>
+            <button id="wf-next-btn" type="button" class="hud-btn px-3.5 py-2 rounded-full text-xs font-medium flex items-center gap-1">
+              Next Stage <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+            <button id="wf-reset-btn" type="button" class="px-3 py-2 rounded-full border border-rose-500/35 text-xs text-rose-300 hover:bg-rose-500/10 transition flex items-center gap-1">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+            </button>
+          </div>
+        </div>
+
+        <div id="workflow-stepper" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+        <div id="workflow-stage-detail" class="hud-card rounded-2xl p-5"></div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 4: FREE OPEN-SOURCE ARMORY        -->
+      <!-- ===================================== -->
+      <section id="tab-armory" class="tab-panel hidden space-y-5">
+        <div class="hud-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-hud text-lg font-bold gradient-text">GLOBAL FREE &amp; OPEN-SOURCE VIDEO ARMORY</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Verified zero-watermark open-source editing, VFX, AI video, audio, and encoding tools (plus DaVinci Resolve Free noted as freeware benchmark).</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="armory-search" type="text" placeholder="Search tools, license, task..."
+                class="w-full pl-9 pr-3 py-2 rounded-full bg-slate-950/90 border border-sky-400/30 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+            </div>
+          </div>
+
+          <div id="armory-filters" class="flex flex-wrap gap-2">
+            <button data-cat="all" class="armory-cat px-3 py-1.5 rounded-full text-xs font-medium border border-sky-400 bg-sky-500/20 text-sky-200">All Tools</button>
+            <button data-cat="editor" class="armory-cat px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-sky-400/40">NLE Editors</button>
+            <button data-cat="vfx" class="armory-cat px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-sky-400/40">VFX &amp; 3D</button>
+            <button data-cat="ai" class="armory-cat px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-sky-400/40">AI Video &amp; Auto</button>
+            <button data-cat="audio" class="armory-cat px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-sky-400/40">Voice &amp; Captions</button>
+            <button data-cat="encode" class="armory-cat px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-sky-400/40">Encoding CLI</button>
+          </div>
+        </div>
+
+        <div id="armory-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 5: 8-PLATFORM SPEC LAB            -->
+      <!-- ===================================== -->
+      <section id="tab-specs" class="tab-panel hidden space-y-5">
+        <div class="hud-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-hud text-lg font-bold gradient-text">2026 PLATFORM SPEC LAB &amp; SAFE-ZONE SIMULATOR</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Select a platform to preview verified export specs, UI safe zones, and copy an exact FFmpeg 8.0 command.</p>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none px-3 py-1.5 rounded-full border border-sky-400/30 bg-slate-950/70">
+              <input id="toggle-safe-zone" type="checkbox" checked class="accent-sky-400" />
+              <span>Show UI Safe Zones</span>
+            </label>
+          </div>
+
+          <div id="spec-platform-tabs" class="flex flex-wrap gap-2 mb-5"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-5 flex flex-col items-center justify-center p-5 rounded-2xl bg-slate-950/80 border border-slate-800 min-h-[370px]">
+              <div id="safe-zone-frame" class="relative bg-gradient-to-br from-slate-900 via-indigo-950/45 to-slate-900 border-2 border-sky-400/75 rounded-xl shadow-[0_0_26px_rgba(56,189,248,0.22)] overflow-hidden transition-all duration-300 flex items-center justify-center">
+                <div class="text-center px-3 z-10 pointer-events-none">
+                  <div class="font-hud text-xs gradient-text font-bold" id="frame-ratio-label">9:16</div>
+                  <div class="text-[11px] font-mono-hud text-slate-200 mt-0.5" id="frame-res-label">1080×1920</div>
+                  <div class="mt-2 px-2 py-1 rounded bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-mono-hud text-emerald-300">SAFE FOCUS &amp; TEXT</div>
+                </div>
+                <div id="overlay-right" class="absolute top-0 right-0 bottom-0 bg-rose-500/20 border-l border-dashed border-rose-400/70 flex flex-col items-center justify-center text-[9px] text-rose-200 font-mono-hud">
+                  <span class="rotate-90 whitespace-nowrap">UI ICONS</span>
+                </div>
+                <div id="overlay-bottom" class="absolute left-0 right-0 bottom-0 bg-amber-500/20 border-t border-dashed border-amber-400/70 flex items-center justify-center text-[9px] text-amber-200 font-mono-hud px-2 text-center">
+                  CAPTION / HANDLE BAR
+                </div>
+                <div id="overlay-top" class="hidden absolute top-0 left-0 right-0 bg-rose-500/20 border-b border-dashed border-rose-400/70 flex items-center justify-center text-[9px] text-rose-200 font-mono-hud">
+                  TOP UI MARGIN
+                </div>
+              </div>
+              <div id="safe-zone-note" class="text-[11px] text-slate-400 text-center mt-3 max-w-xs"></div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-4">
+              <div id="spec-details-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+              <div class="p-4 rounded-2xl bg-slate-950/90 border border-sky-400/30">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <div class="text-xs font-hud text-sky-300 flex items-center gap-1.5">
+                    <i data-lucide="terminal" class="w-4 h-4"></i>
+                    FFMPEG 8.0 EXPORT COMMAND
+                  </div>
+                  <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                    <input id="toggle-whisper-sub" type="checkbox" class="accent-sky-400" />
+                    <span>Burn-in Whisper .SRT</span>
+                  </label>
+                </div>
+                <pre id="ffmpeg-command-box" class="font-mono-hud text-[11px] sm:text-xs text-emerald-300 bg-[#02050d] border border-slate-800 rounded-xl p-3 overflow-x-auto whitespace-pre-wrap break-all"></pre>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button id="copy-ffmpeg-btn" type="button" class="hud-btn px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Export Cmd
+                  </button>
+                  <button id="copy-whisper-btn" type="button" class="px-3 py-1.5 rounded-full border border-slate-700 text-xs text-slate-300 hover:border-sky-400/50 transition flex items-center gap-1.5">
+                    <i data-lucide="subtitles" class="w-3.5 h-3.5"></i> Copy Whisper Cmd
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 6: QA, MEMORY, EMBED & EXPORT     -->
+      <!-- ===================================== -->
+      <section id="tab-qa" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <div class="xl:col-span-6 hud-card rounded-2xl p-5">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="font-hud text-sm sm:text-base font-bold text-sky-300">QA GUARDIAN RUBRIC (TEMP: 0.3)</h2>
+                <p class="text-xs text-slate-400 mt-0.5">Score your edit 1–10 before clearing `PENDING_HUMAN_APPROVAL`.</p>
+              </div>
+              <div id="qa-verdict-badge" class="px-2.5 py-1 rounded-full text-[10px] font-mono-hud font-bold border">—</div>
+            </div>
+
+            <div id="qa-sliders-list" class="space-y-4"></div>
+
+            <div class="mt-5 pt-4 border-t border-sky-400/15 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-mono-hud text-slate-400">COMPOSITE SCORE</div>
+                <div class="font-hud text-2xl font-bold text-white"><span id="qa-avg-score">8.3</span> <span class="text-sm text-slate-500">/ 10</span></div>
+              </div>
+              <button id="approve-gate-btn" type="button" class="hud-btn px-4 py-2 rounded-full text-xs font-hud font-bold flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i> APPROVE FOR PUBLISH
+              </button>
+            </div>
+          </div>
+
+          <div class="xl:col-span-6 hud-card rounded-2xl p-5 flex flex-col">
+            <div class="mb-3">
+              <h2 class="font-hud text-sm sm:text-base font-bold text-amber-300">PERSISTENT LESSONS LOG (`/lessons.md`)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Log one concise rule after each revision or 7-day analytics review.</p>
+            </div>
+
+            <div class="flex gap-2 mb-3">
+              <input id="lesson-input" type="text" placeholder="e.g., Cut dead air > 0.3s in first 10 seconds to boost retention"
+                class="flex-1 px-3 py-2 rounded-full bg-slate-950/90 border border-amber-400/35 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+              <button id="add-lesson-btn" type="button" class="px-4 py-2 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-200 text-xs font-medium hover:bg-amber-500/30 transition shrink-0">
+                Add
+              </button>
+            </div>
+
+            <div id="lessons-list" class="flex-1 space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Export Blueprint Pack + Embed Snippet -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <div class="hud-card rounded-2xl p-5">
+            <h3 class="font-hud text-sm font-bold gradient-text mb-1">EXPORT LYNIX AI AGENT &amp; n8n PACK</h3>
+            <p class="text-xs text-slate-400 mb-4">Download or copy your unified agent configuration for n8n, FreeLLMAPI, Hugging Face Router, or any AI studio.</p>
+            <div class="flex flex-wrap gap-2.5">
+              <button id="export-prompt-btn" type="button" class="hud-btn px-4 py-2 rounded-full text-xs font-medium flex items-center gap-1.5">
+                <i data-lucide="file-text" class="w-4 h-4"></i> AGENT_BRAIN_lynix_ai.md
+              </button>
+              <button id="export-json-btn" type="button" class="hud-btn px-4 py-2 rounded-full text-xs font-medium flex items-center gap-1.5">
+                <i data-lucide="file-json" class="w-4 h-4"></i> lynix_ai_n8n.json
+              </button>
+              <button id="copy-n8n-env-btn" type="button" class="px-3.5 py-2 rounded-full border border-slate-700 text-xs text-slate-300 hover:border-sky-400/50 transition flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-4 h-4"></i> Copy .env Template
+              </button>
+            </div>
+          </div>
+
+          <div class="hud-card rounded-2xl p-5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="font-hud text-sm font-bold text-purple-300">WEBSITE EMBED SNIPPET</h3>
+              <button id="copyEmbedBtn" type="button" class="px-3 py-1 rounded-full border border-purple-400/40 bg-purple-500/15 text-xs text-purple-200 hover:bg-purple-500/25 transition">
+                Copy Snippet
+              </button>
+            </div>
+            <pre id="embedCode" class="font-mono-hud text-[11px] text-sky-200 bg-[#02050d] border border-slate-800 rounded-xl p-3 overflow-x-auto whitespace-pre">&lt;!-- LYNIX AI 3D Agent Launcher --&gt;
+&lt;button id="lynix-launcher" onclick="window.summonLynix?.()"&gt;
+  &lt;span class="lynix-orb"&gt;&lt;/span&gt; LYNIX AI
+&lt;/button&gt;
+&lt;script&gt;
+  // Summon programmatically anywhere: window.summonLynix();
+&lt;/script&gt;</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FLOATING LYNIX AI 3D SUMMON LAUNCHER -->
+  <button id="floatingLauncher" type="button" class="launcher-btn" aria-label="Summon LYNIX AI">
+    <span class="w-11 h-11 rounded-full overflow-hidden bg-black border border-purple-400/50 flex items-center justify-center shrink-0">
+      <canvas id="launcherOrbCanvas" width="88" height="88" class="w-11 h-11 block"></canvas>
+    </span>
+    <span class="flex flex-col items-start leading-tight">
+      <span class="font-hud text-xs font-bold gradient-text">LYNIX AI</span>
+      <span class="text-[10px] text-slate-400" data-i18n="launcherSub">Summon AI</span>
+    </span>
+  </button>
+
+  <!-- SUMMONED LYNIX AI OVERLAY (3D Orb + Bilingual Chat + Voice) -->
+  <div id="agentOverlay" class="agent-overlay" role="dialog" aria-modal="true" aria-labelledby="lynixDialogTitle">
+    <div class="agent-shell">
+      <div class="flex items-center justify-between px-5 pt-4 pb-2">
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-sky-100 bg-sky-500/10 border border-sky-400/30 px-2.5 h-8 rounded-full whitespace-nowrap shrink-0">
+          <span class="status-dot" id="agentStatusDot"></span>
+          <span id="agentStatusText">Active</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="liveVoiceBtn" type="button" class="px-2.5 h-8 rounded-full border border-sky-400/35 bg-sky-500/10 text-sky-200 hover:bg-sky-500/25 flex items-center gap-1 text-[11px] font-medium transition whitespace-nowrap shrink-0" title="Start hands-free Voice-to-Voice mode" aria-label="Toggle Live Voice-to-Voice mode" aria-pressed="false">
+            <i data-lucide="radio" class="w-3.5 h-3.5"></i><span id="liveVoiceLabel">Live Voice</span>
+          </button>
+          <button id="ttsToggleBtn" type="button" class="w-8 h-8 rounded-full border border-white/15 bg-white/5 text-sky-300 hover:bg-sky-500/20 flex items-center justify-center transition" title="Toggle spoken voice replies" aria-label="Toggle spoken voice replies" aria-pressed="true">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="brainSettingsBtn" type="button" class="w-8 h-8 rounded-full border border-white/15 bg-white/5 text-slate-300 hover:bg-purple-500/20 hover:text-purple-200 flex items-center justify-center transition" title="Connect Live AI Brain (API Key)" aria-label="AI Brain Settings">
+            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="closeOverlayBtn" type="button" class="w-8 h-8 rounded-full border border-white/15 bg-white/5 text-slate-200 hover:bg-white/15 flex items-center justify-center text-lg leading-none" aria-label="Close LYNIX AI">&times;</button>
+        </div>
+      </div>
+
+      <!-- Optional Live AI Brain Settings (Gemini API / Hugging Face Router HTTPS) -->
+      <div id="brainSettingsPanel" class="hidden mx-4 mb-2 p-3 rounded-xl border border-purple-400/30 bg-[#0b0f22]/95 text-xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="font-semibold text-purple-200 flex items-center gap-1.5">
+            <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+            <span id="brainSettingsTitle">Live AI Brain (Optional API Key)</span>
+          </div>
+          <span id="brainModeBadge" class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-slate-300">Built-in</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="aiProviderSelect" class="bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:outline-none focus:border-purple-400">
+            <option value="builtin">Built-in Assistant (No Key Needed)</option>
+            <option value="gemini">Gemini API (Live Open-Ended Chat)</option>
+            <option value="hf">Hugging Face Router (Live Chat)</option>
+          </select>
+          <input id="aiModelInput" type="text" placeholder="Model (auto default)" class="bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:outline-none focus:border-purple-400" />
+        </div>
+        <div class="flex gap-2">
+          <input id="aiApiKeyInput" type="password" autocomplete="off" placeholder="Paste Gemini or HF API key (stored only in your browser)" class="flex-1 bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs focus:outline-none focus:border-purple-400" />
+          <button id="saveBrainBtn" type="button" class="px-3 py-1.5 rounded-lg bg-purple-500/25 border border-purple-400/50 text-purple-100 hover:bg-purple-500/40 font-medium">Save</button>
+        </div>
+        <p id="brainHelpText" class="text-[10px] text-slate-400 leading-relaxed">With a key, LYNIX AI answers any question live in Burmese or English with voice-to-voice replies. Keys stay in your browser localStorage and connect directly over HTTPS.</p>
+      </div>
+
+      <div id="liveInterimBar" class="hidden mx-5 mb-1 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-[11px] text-sky-200 truncate"></div>
+
+      <div class="flex flex-col items-center px-5 pb-2">
+        <canvas id="agentOrbCanvas" width="440" height="330" class="w-[220px] h-[165px] block cursor-grab active:cursor-grabbing touch-none"></canvas>
+        <div class="-mt-3 text-center">
+          <div id="lynixDialogTitle" class="font-hud text-xl font-bold gradient-text tracking-widest">LYNIX AI</div>
+          <div class="text-[10px] tracking-[0.22em] uppercase text-slate-400">3D Video Creator &amp; Service Agent</div>
+        </div>
+      </div>
+
+      <div id="agentMessages" class="hidden flex-1 overflow-y-auto px-5 py-3 flex flex-col gap-2.5 max-h-[290px] border-t border-white/10"></div>
+
+      <div id="quickChips" class="hidden flex flex-wrap gap-1.5 px-5 py-2"></div>
+
+      <form id="agentForm" class="flex items-center gap-2 px-4 py-3 border-t border-white/10 bg-[#05060e]/75">
+        <button id="micBtn" type="button" class="w-10 h-10 rounded-full border border-sky-400/30 bg-white/5 text-slate-200 hover:bg-sky-500/15 flex items-center justify-center shrink-0 transition" title="Voice input" aria-label="Voice input">
+          <i data-lucide="mic" class="w-4 h-4"></i>
+        </button>
+        <input id="agentInput" type="text" autocomplete="off" placeholder="Ask LYNIX AI anything..."
+          class="flex-1 bg-white/5 border border-sky-400/25 rounded-full px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+        <button id="sendBtn" type="submit" class="w-10 h-10 rounded-full hud-btn flex items-center justify-center shrink-0" aria-label="Send message">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MASTER PROMPT MODAL -->
+  <div id="prompt-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="hud-card rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col p-5 bg-[#070b18]">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-sky-400/20">
+        <div>
+          <h3 class="font-hud text-sm sm:text-base font-bold gradient-text">LYNIX AI MASTER SYSTEM PROMPT</h3>
+          <p class="text-[11px] text-slate-400">Permanent instruction ready for n8n, FreeLLMAPI, Hugging Face Router, or any LLM.</p>
+        </div>
+        <button id="close-prompt-btn" type="button" class="p-1.5 rounded-lg border border-slate-700 text-slate-300 hover:text-white hover:border-sky-400/50">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <pre id="master-prompt-text" class="flex-1 overflow-y-auto mt-3 p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono-hud text-slate-200 whitespace-pre-wrap leading-relaxed"></pre>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="copy-modal-prompt-btn" type="button" class="hud-btn px-4 py-2 rounded-full text-xs font-medium flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i> Copy System Prompt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+  <script>
+  (() => {
+    // =========================================================================
+    // 1. BILINGUAL I18N (EN / Myanmar)
+    // =========================================================================
+    const I18N = {
+      en: {
+        navPrompt: "Prompt",
+        summonBtn: "Summon LYNIX",
+        launcherSub: "Summon AI",
+        tabHub: "Command Hub",
+        tabAgent: "Specialist Agent",
+        tabWorkflow: "7-Step Workflow",
+        tabArmory: "Free OSS Armory",
+        tabSpecs: "Platform Spec Lab",
+        tabQa: "QA & Export",
+        activeMission: "Active Mission",
+        shortcutQuick: "to summon LYNIX AI",
+        heroRole: "3D Video Creator & Service Agent",
+        stateIdle: "Idle",
+        stateListen: "Listening",
+        stateThink: "Thinking",
+        stateSpeak: "Speaking",
+        initTitle: "INITIALIZE VIDEO PRODUCTION",
+        initDesc: "Define your video mission. LYNIX AI builds your tailored step-by-step free open-source pipeline instantly.",
+        labelTopic: "VIDEO TOPIC / TITLE",
+        labelStyle: "EDITING DESIGN STYLE",
+        labelDuration: "TARGET LENGTH",
+        labelPlatforms: "TARGET SOCIAL PLATFORMS",
+        btnLaunch: "LAUNCH WORKFLOW",
+        btnSample: "Load Sample Project",
+        btnTalk: "Talk to LYNIX",
+        kpiTools: "FREE OSS TOOLS",
+        kpiPlatforms: "PLATFORMS",
+        kpiWorkflow: "WORKFLOW STAGES",
+        kpiLessons: "LESSONS LOGGED",
+        feat1Title: "Instant 3D Summon",
+        feat1Desc: "Click the navbar logo, floating orb launcher, or press Ctrl+K to summon LYNIX AI with voice & bilingual chat anytime.",
+        feat2Title: "Reactive Particle States",
+        feat2Desc: "Drag to orbit the 3D wave mesh. Speed, wave amplitude, and cyan-to-purple glow shift for Listening, Thinking, and Speaking.",
+        feat3Title: "Bilingual EN / မြန်မာ",
+        feat3Desc: "Switch effortlessly between English and Myanmar with optional browser microphone voice input inside the LYNIX overlay.",
+        statusIdle: "Active",
+        statusListening: "Listening...",
+        statusThinking: "Thinking...",
+        statusSpeaking: "Speaking...",
+        placeholder: "Ask LYNIX AI about video editing, tools, specs, or services...",
+        greeting: "Hello! I'm LYNIX AI — your autonomous 3D Video Creator & Service Agent. Tell me what video you want, and I can search free open-source tools, set up your brief, build your FFmpeg command, and run all 7 workflow stages step-by-step right here.",
+        micUnsupported: "Voice input isn't available in this browser — please type your message.",
+        chips: ["Run Full Workflow", "Create TikTok AI Video", "Search Free Tools", "Hook Tips", "TikTok Specs", "About LYNIX AI"]
+      },
+      my: {
+        navPrompt: "Prompt",
+        summonBtn: "LYNIX ကို ခေါ်မည်",
+        launcherSub: "AI ကို ခေါ်ရန်",
+        tabHub: "ပင်မ Command Hub",
+        tabAgent: "AI အေးဂျင့်အဖွဲ့",
+        tabWorkflow: "အဆင့် ၇ ဆင့် Workflow",
+        tabArmory: "အခမဲ့ OSS ကိရိယာများ",
+        tabSpecs: "Platform Spec Lab",
+        tabQa: "QA နှင့် Export",
+        activeMission: "လက်ရှိ ပရောဂျက်",
+        shortcutQuick: "ဖြင့် LYNIX AI ခေါ်ရန်",
+        heroRole: "3D Video Creator & Service Agent",
+        stateIdle: "ငြိမ်သက်",
+        stateListen: "နားထောင်နေ",
+        stateThink: "စဉ်းစားနေ",
+        stateSpeak: "ပြောနေ",
+        initTitle: "ဗီဒီယိုထုတ်လုပ်မှု စတင်မည်",
+        initDesc: "သင့်ဗီဒီယိုခေါင်းစဉ်ကို ထည့်ပါ။ LYNIX AI မှ အခမဲ့ open-source ကိရိယာများဖြင့် အဆင့်ဆင့် workflow ချက်ချင်းပြင်ဆင်ပေးမည်။",
+        labelTopic: "ဗီဒီယို ခေါင်းစဉ်",
+        labelStyle: "တည်းဖြတ်မှု ဒီဇိုင်းပုံစံ",
+        labelDuration: "ကြာချိန်",
+        labelPlatforms: "တင်မည့် Social Platform များ",
+        btnLaunch: "WORKFLOW စတင်မည်",
+        btnSample: "နမူနာပရောဂျက် တင်ရန်",
+        btnTalk: "LYNIX နှင့် စကားပြောရန်",
+        kpiTools: "အခမဲ့ OSS Tools",
+        kpiPlatforms: "Platform များ",
+        kpiWorkflow: "Workflow အဆင့်များ",
+        kpiLessons: "သင်ခန်းစာများ",
+        feat1Title: "ချက်ချင်း 3D Summon ခေါ်နိုင်ခြင်း",
+        feat1Desc: "Header လိုဂို၊ ညာဘက်အောက်ခြေ Orb ခလုတ် သို့မဟုတ် Ctrl+K နှိပ်ရုံဖြင့် LYNIX AI ချက်ချင်းပေါ်လာမည်။",
+        feat2Title: "တုံ့ပြန်နိုင်သော 3D Particle",
+        feat2Desc: "3D Orb ကို လက်ဖြင့်လှည့်ကြည့်နိုင်ပြီး Listening, Thinking, Speaking အခြေအနေအလိုက် အရောင်နှင့် လှိုင်းအရှိန်ပြောင်းသည်။",
+        feat3Title: "မြန်မာ / English နှစ်ဘာသာ",
+        feat3Desc: "English နှင့် မြန်မာ နှစ်ဘာသာစလုံးဖြင့် အသံ သို့မဟုတ် စာရိုက်ပြီး LYNIX AI ကို အလွယ်တကူ မေးမြန်းနိုင်သည်။",
+        statusIdle: "Active",
+        statusListening: "နားထောင်နေပါသည်...",
+        statusThinking: "စဉ်းစားနေပါသည်...",
+        statusSpeaking: "ပြန်ဖြေနေပါသည်...",
+        placeholder: "ဗီဒီယိုတည်းဖြတ်ခြင်း၊ အခမဲ့ tools၊ specs များကို LYNIX AI ကို မေးပါ...",
+        greeting: "မင်္ဂလာပါ! ကျွန်ုပ်က LYNIX AI ပါ — လိုအပ်တာကို ပြောလိုက်ရုံနဲ့ အခမဲ့ open-source tools တွေကို ရှာပေးပြီး ဗီဒီယို brief၊ FFmpeg command နဲ့ အဆင့် ၇ ဆင့် Workflow အကုန်လုံးကို ဒီမှာပဲ အဆင့်ဆင့် တိုက်ရိုက်လုပ်ပေးနိုင်ပါတယ်။",
+        micUnsupported: "ဤဘရောက်ဇာတွင် အသံဖမ်းစနစ် (Speech Recognition) မရရှိပါ။ စာရိုက်၍ စမ်းသပ်နိုင်ပါသည်။",
+        chips: ["Workflow အကုန် လုပ်မည်", "TikTok AI ဗီဒီယို လုပ်မည်", "Free Tool ရှာမည်", "Hook အကြံပြုချက်", "TikTok Specs", "LYNIX AI အကြောင်း"]
+      }
+    };
+
+    // =========================================================================
+    // 2. GROUNDED DATA (2026 Verified OSS Tools & Platform Specs)
+    // =========================================================================
+    const PLATFORMS = [
+      { id: 'tiktok', name: 'TikTok', ratio: '9:16', resolution: '1080×1920', fps: '23–60 fps', bitrate: '15–20 Mbps', maxDuration: '10 min (Ads rec. 21–34s)', maxSize: '500 MB (ads)', safeZone: 'Right edge: 120px margin. Bottom: 280–320px margin (handle & caption).', ffmpegScale: '1080:1920', ffmpegFps: '30', aspectCss: { w: 180, h: 320 }, showRight: true, showBottom: true, showTop: false, rightPct: 16, bottomPct: 22, topPct: 0, hookRule: 'Movement + spoken tension hook in first 1.5s. Pattern interrupts every 2–4s.' },
+      { id: 'ig_reels', name: 'Instagram Reels', ratio: '9:16', resolution: '1080×1920', fps: '30–60 fps', bitrate: '15–25 Mbps', maxDuration: '20 min (≤3 min non-followers)', maxSize: '4 GB', safeZone: 'Right edge: 120px margin. Bottom: 280–320px margin. Keep cover centered in 4:5 grid.', ffmpegScale: '1080:1920', ffmpegFps: '30', aspectCss: { w: 180, h: 320 }, showRight: true, showBottom: true, showTop: false, rightPct: 16, bottomPct: 22, topPct: 0, hookRule: 'Visual polish + crisp bold headline frame. Design for looping endings.' },
+      { id: 'yt_shorts', name: 'YouTube Shorts', ratio: '9:16', resolution: '1080×1920', fps: 'Up to 60 fps', bitrate: '20 Mbps', maxDuration: 'Up to 3 min (180s)', maxSize: 'MP4 H.264 + AAC-LC', safeZone: 'Right edge: 120px icons. Bottom: 280–320px channel handle, title & subscribe button.', ffmpegScale: '1080:1920', ffmpegFps: '60', aspectCss: { w: 180, h: 320 }, showRight: true, showBottom: true, showTop: false, rightPct: 16, bottomPct: 20, topPct: 0, hookRule: 'Immediate curiosity gap + dynamic captions. Tie ending smoothly back to opening.' },
+      { id: 'yt_long', name: 'YouTube Long-Form', ratio: '16:9', resolution: '1920×1080 / 4K', fps: '24/25/30/48/50/60 fps', bitrate: '45–60 Mbps (4K)', maxDuration: '12 hours (or 256 GB)', maxSize: '256 GB', safeZone: 'Standard broadcast title-safe margins (~10% inset). Reserve corner for end-screens.', ffmpegScale: '1920:1080', ffmpegFps: '30', aspectCss: { w: 300, h: 169 }, showRight: false, showBottom: false, showTop: false, rightPct: 0, bottomPct: 0, topPct: 0, hookRule: 'Deliver thumbnail promise in first 15–30s. Escalate chapters every 60–90s.' },
+      { id: 'fb_reels', name: 'Facebook Reels', ratio: '9:16', resolution: '1080×1920', fps: '≤30 fps rec. (Reels)', bitrate: '15–20 Mbps', maxDuration: '3–90s via API (no limit in-app)', maxSize: '4 GB', safeZone: 'Stories ads recommend leaving top 14% (~250px) & bottom 20% (~340px) clear.', ffmpegScale: '1080:1920', ffmpegFps: '30', aspectCss: { w: 180, h: 320 }, showRight: true, showBottom: true, showTop: true, rightPct: 14, bottomPct: 20, topPct: 14, hookRule: 'Clear burned-in captions for muted autoplay feeds. High-contrast subject framing.' },
+      { id: 'linkedin', name: 'LinkedIn Video', ratio: '1:1 / 16:9', resolution: '1080×1080 / 1920×1080', fps: '10–60 fps (30 typical)', bitrate: '10–15 Mbps', maxDuration: '15 min (min 3s desktop)', maxSize: '5 GB', safeZone: 'Clean lower-thirds; readable subtitles essential for silent office feeds.', ffmpegScale: '1080:1080', ffmpegFps: '30', aspectCss: { w: 226, h: 226 }, showRight: false, showBottom: true, showTop: false, rightPct: 0, bottomPct: 14, topPct: 0, hookRule: 'Lead with a concrete insight, contrarian takeaway, or tangible result in 3s.' },
+      { id: 'x_video', name: 'X (Twitter)', ratio: '16:9 / 9:16', resolution: '1280×720 / 720×1280', fps: '30 or 60 fps', bitrate: '15 Mbps', maxDuration: '140s std (4 hrs Premium)', maxSize: '512 MB std (16 GB Premium)', safeZone: 'Keep key text centered for both timeline autoplay and fullscreen playback.', ffmpegScale: '1280:720', ffmpegFps: '30', aspectCss: { w: 300, h: 169 }, showRight: false, showBottom: true, showTop: false, rightPct: 0, bottomPct: 15, topPct: 0, hookRule: 'Ultra-tight edit. Start mid-action with zero intro logo animation.' },
+      { id: 'pinterest_threads', name: 'Pinterest / Threads', ratio: '2:3 / 3:4', resolution: '1000×1500 / 1080×1440', fps: '30 fps', bitrate: '10–15 Mbps', maxDuration: 'Short looping vertical clips', maxSize: '20 MB–1 GB', safeZone: 'Pinterest safe margins: top 270px, left 65px, right 195px, bottom 790px (9:16 Tall Pins).', ffmpegScale: '1000:1500', ffmpegFps: '30', aspectCss: { w: 196, h: 294 }, showRight: true, showBottom: true, showTop: true, rightPct: 15, bottomPct: 26, topPct: 12, hookRule: 'Visual-first aesthetics: clean step-by-step transformations and saveable text cards.' }
+    ];
+
+    const SUB_AGENTS = [
+      { tag: '[Manager]', name: 'Executive Orchestrator', role: 'Routes video briefs, enforces stage handoffs & PENDING_HUMAN_APPROVAL gate.', temp: '0.3', color: 'sky' },
+      { tag: '[Researcher]', name: 'Trend & Hook Scout', role: 'Finds viral topic gaps, 0–3s hook patterns, and verified factual sources.', temp: '0.5', color: 'cyan' },
+      { tag: '[Writer]', name: 'Script & 8-Platform Copy', role: 'Crafts retention scripts, 3 title options, beat sheets, and native captions.', temp: '0.7', color: 'indigo' },
+      { tag: '[Producer]', name: 'Master Editor & VFX Director', role: 'Builds timeline rhythm, Blender/Natron VFX, color scopes, audio mix & TTS.', temp: '0.5', color: 'emerald' },
+      { tag: '[QA Guardian]', name: 'Evaluation & Rights Auditor', role: 'Scores edit 1–10, checks media rights, AI disclosures, and strips cliches.', temp: '0.3', color: 'amber' },
+      { tag: '[Analyst]', name: '7-Day Retention Reviewer', role: 'Reads user metrics (views, CTR, watch time) & writes next Lessons line.', temp: '0.3', color: 'purple' }
+    ];
+
+    const MASTERY_DISCIPLINES = [
+      { id: 'hooks', title: 'Hook Engineering (0–3s)', tools: 'Kdenlive + Glaxnimate + FFmpeg', rules: ['Combine 3 triggers in frame 1: Visual motion + Spoken tension + Bold on-screen text.', 'Eliminate dead air and intro logos—start mid-thought or right before the payoff.', 'Match the opening frame directly to the thumbnail or cover promise.'], proTip: 'Use a J-cut (bring audio 4–6 frames before the visual cut) at the start of every new beat.' },
+      { id: 'pacing', title: 'Pacing & Rhythm Design', tools: 'Shotcut / Kdenlive (3-Point & Proxy)', rules: ['Short-form vertical: visual change (B-roll, 105–115% punch-in, graphic) every 2–4 seconds.', 'Long-form YouTube: vary tempo—fast hook, breathable middle, tight climax.', 'Cut on action or blink; never leave static talking head longer than 6 seconds.'], proTip: 'Enable proxy editing in Kdenlive for silky smooth 4K timeline scrubbing on modest laptops.' },
+      { id: 'color', title: 'Color Grading & Scopes', tools: 'Kdenlive Scopes / Olive / DaVinci Resolve Free', rules: ['Balance exposure & white balance using Waveform, RGB Parade, and Histogram.', 'Verify skin tones along the Vectorscope skin-tone line before applying creative LUTs.', 'Subtle depth: warm highlights with cool shadows kept natural and clean.'], proTip: 'Apply primary correction first, then creative LUT on an adjustment layer at 35–60% strength.' },
+      { id: 'captions', title: 'Kinetic Typography & Subtitles', tools: 'FFmpeg 8.0 Whisper Filter + Glaxnimate', rules: ['1–3 words per pulse for Reels/TikTok; 1–2 balanced lines for LinkedIn/YouTube.', 'High-contrast fill with dark stroke/shadow inside platform UI safe zones (280–320px bottom).', 'Highlight only 1 power word per phrase in accent color—avoid rainbow clutter.'], proTip: 'Run FFmpeg 8.0 native Whisper.cpp filter to generate timestamped .srt subtitles locally in one command.' },
+      { id: 'audio', title: 'Sound Design & Mixing', tools: 'Kdenlive Audio Mixer + Chatterbox / Voic', rules: ['Voice clarity is priority #1 over fancy visual transitions.', 'Layer subtle risers, whooshes, and clicks under reveals at -18 to -24 dB.', 'Duck background music smoothly underneath spoken narration.'], proTip: 'Target clean broadcast loudness (-14 LUFS for streaming) with peak limiter below -1.0 dB.' },
+      { id: 'vfx', title: 'VFX, 3D & Compositing', tools: 'Blender + Natron + ComfyUI + Wan 2.2', rules: ['Blender for 3D product spins, camera tracking, and studio-grade infographics.', 'Natron node-based compositing for clean green-screen keying & rotoscoping.', 'ComfyUI + Wan 2.2 / LTX-Video sparingly for bespoke plates, disclosing synthetic media.'], proTip: 'Ease all motion keyframes (smooth bezier ease-out)—linear keyframes look amateur.' }
+    ];
+
+    const ARMORY_TOOLS = [
+      { name: 'Kdenlive', cat: 'editor', license: 'GPL-3.0 (OSS)', stars: '5,000', platforms: 'Linux, Win, macOS, BSD', bestFor: 'Best overall open-source pro NLE (v26.12.0 Dec 2026)', details: 'Multicam, 3-point editing, proxy clips, LUTs, histogram/vectorscope/RGB parade/waveform, built-in auto-transcription, Glaxnimate integration.', url: 'https://kdenlive.org/', cmd: 'flatpak install flathub org.kde.kdenlive' },
+      { name: 'Shotcut', cat: 'editor', license: 'GPL-3.0 (OSS)', stars: '13,900', platforms: 'Win, macOS, Linux', bestFor: 'Most actively maintained cross-platform editor (v26.4)', details: 'Native multi-format timeline (no import conversion), FFmpeg backend, hardware accel (NVENC/VCE/QSV/VideoToolbox), up to 8K.', url: 'https://shotcut.org', cmd: 'flatpak install flathub org.shotcut.Shotcut' },
+      { name: 'Blender', cat: 'vfx', license: 'GPL-3.0 (OSS)', stars: '18,300', platforms: 'Win, macOS, Linux', bestFor: '3D animation, motion graphics, VFX & Video Sequence Editor', details: 'Full 3D suite, composite nodes, camera tracking, and color grading—zero watermarks.', url: 'https://www.blender.org/', cmd: 'blender --background --python render.py' },
+      { name: 'OpenShot', cat: 'editor', license: 'GPL-3.0 (OSS)', stars: '5,700', platforms: 'Win, macOS, Linux', bestFor: 'Fast, beginner-friendly timeline editing (v4.1.1)', details: 'Unlimited tracks, 3D animated titles, slow motion, clean UI with zero subscriptions or watermarks.', url: 'https://www.openshot.org/', cmd: '' },
+      { name: 'Natron', cat: 'vfx', license: 'Open Source', stars: '—', platforms: 'Win, macOS, Linux', bestFor: 'Node-based VFX & 2D/2.5D compositing', details: 'Clean keying, rotoscoping, tracking, and visual effects pipeline.', url: '', cmd: '' },
+      { name: 'Glaxnimate', cat: 'vfx', license: 'Open Source', stars: '—', platforms: 'Linux, Win, macOS', bestFor: 'Vector motion graphics & animated titles', details: 'Seamlessly integrates with Kdenlive for animated titles, shapes, and lower-thirds.', url: '', cmd: '' },
+      { name: 'Olive Video Editor', cat: 'editor', license: 'Open Source', stars: '—', platforms: 'Win, macOS, Linux', bestFor: 'Modern node-based compositing & color grading NLE', details: 'Designed for high-precision professional editing workflows.', url: '', cmd: '' },
+      { name: 'Pitivi', cat: 'editor', license: 'LGPL-2.1 (OSS)', stars: '239', platforms: 'Linux', bestFor: 'GNOME-native lightweight 4K Linux editing', details: 'Clean GStreamer-based editing tailored for Linux creators.', url: '', cmd: '' },
+      { name: 'Avidemux', cat: 'encode', license: 'Open Source', stars: '—', platforms: 'Win, macOS, Linux', bestFor: 'Quick lossless cutting, filtering & encoding', details: 'Fast trim and join operations across MP4, MKV, OGM, AVI.', url: '', cmd: '' },
+      { name: 'FFmpeg 8.0', cat: 'encode', license: 'Open Source', stars: '—', platforms: 'Win, macOS, Linux CLI', bestFor: 'Universal encoding + built-in Whisper.cpp subtitle filter', details: 'Automate cropping, batch exports, loudness normalization, and one-command AI transcription.', url: 'https://ffmpeg.org/download.html#release_8.0', cmd: 'ffmpeg -i input.mp4 -vn -af "whisper=model=ggml-base.en.bin:language=en:queue=3:destination=out.srt:format=srt" -f null -' },
+      { name: 'ComfyUI', cat: 'ai', license: 'Open Source', stars: '138k', platforms: 'Win, macOS, Linux (CPU/GPU)', bestFor: 'Node-based AI image & video workflow engine', details: 'Supports NVIDIA, AMD ROCm, Intel Arc, Apple M1–M4, and CPU fallback.', url: '', cmd: 'git clone https://github.com/comfyanonymous/ComfyUI' },
+      { name: 'MoneyPrinterTurbo', cat: 'ai', license: 'MIT (OSS)', stars: '142,000', platforms: 'Win 10+, macOS 11+, Linux', bestFor: 'Topic-to-short video automation (9:16 / 16:9 / 1:1)', details: 'Combines stock footage, voiceover, subtitles, and music with Web UI & API.', url: 'https://moneyprinterturbo.app/open-source-ai-video-generator', cmd: 'pip install mpt' },
+      { name: 'Pixelle-Video', cat: 'ai', license: 'Apache-2.0', stars: '30,000', platforms: 'Win, macOS, Linux', bestFor: 'AI-illustrated shorts (image/clip per sentence)', details: 'Connects with ComfyUI backend or hosted APIs for visual storytelling.', url: '', cmd: '' },
+      { name: 'MoneyPrinterV2', cat: 'ai', license: 'AGPL-3.0', stars: '32,400', platforms: 'Cross-platform', bestFor: 'YouTube Shorts automation & X/Twitter workflows', details: 'Automates short-form generation pipelines.', url: '', cmd: '' },
+      { name: 'ShortGPT', cat: 'ai', license: 'MIT (OSS)', stars: '8,200', platforms: 'Cross-platform', bestFor: 'Shorts/TikTok scripting, captions & dubbing framework', details: 'Sourced footage assembly with multi-language voiceover capability.', url: '', cmd: '' },
+      { name: 'Wan 2.2', cat: 'ai', license: 'Apache-2.0', stars: '18,500', platforms: 'Local GPU / API', bestFor: 'Open-source text/image-to-video generation', details: 'Strong local video plate generator (RTX 4090 class for 5B model or quantized/API).', url: '', cmd: '' },
+      { name: 'LTX-Video / LTX-2', cat: 'ai', license: 'Apache-2.0', stars: '11.4k / 10.2k', platforms: 'Win, Linux, macOS', bestFor: 'Fast open-source AI video clips', details: 'LTX Desktop supports 15 GiB VRAM / 32 GiB RAM Apple Silicon or API fallback.', url: '', cmd: '' },
+      { name: 'Chatterbox & Voic', cat: 'audio', license: 'Open Source', stars: '—', platforms: 'Python / Local', bestFor: 'Expressive human-like AI TTS & local voiceovers', details: 'Resemble AI Chatterbox (`resemble-ai/chatterbox`) & `debpalash/Voic` for zero-subscription narration.', url: '', cmd: '' },
+      { name: 'DaVinci Resolve (Free)', cat: 'editor', license: 'Freeware (Non-OSS)', stars: 'Benchmark', platforms: 'Win, macOS, Linux', bestFor: 'Industry benchmark free editor, color & Fairlight audio', details: 'Not open source, but free version (v21) exports up to Ultra HD 60 fps with no watermark.', url: '', cmd: '' }
+    ];
+
+    const WORKFLOW_STAGES = [
+      { num: 1, code: '01', title: 'Concept & Hook Research', agent: '[Researcher]', goal: 'Validate a high-retention angle with verified sources and draft 3 scroll-stopping hooks.', tools: 'n8n Research Node, FreeLLMAPI / HF Router, Browser Search', tasks: [{ id: 's1_t1', label: 'Define single viewer promise & emotional curiosity gap' }, { id: 's1_t2', label: 'Verify every fact, stat, and date from primary sources (mark gaps needs me)' }, { id: 's1_t3', label: 'Write 3 competing 0–3s hook variations (visual + spoken + text overlay)' }, { id: 's1_t4', label: 'Confirm target platform aspect ratios & length target' }], tip: 'Never open with "Hey guys, today we are talking about..." — open directly inside the conflict, surprise, or result.' },
+      { num: 2, code: '02', title: 'Script, Beat Sheet & Storyboard', agent: '[Writer]', goal: 'Create a tight voice-ready script paired with bracketed visual cues and 3 title options.', tools: 'Markdown Beat Sheet, LYNIX AI Prompt, MoneyPrinterTurbo Script UI', tasks: [{ id: 's2_t1', label: 'Draft full script at conversational speaking cadence (cut filler words)' }, { id: 's2_t2', label: 'Insert [B-ROLL], [ZOOM 110%], [SFX], and [TEXT] beat cues every 2–4s' }, { id: 's2_t3', label: 'Prepare 3 high-CTR title options + thumbnail/cover concept' }, { id: 's2_t4', label: 'Write platform-native captions & hashtags for selected channels' }], tip: 'Read the script aloud with a stopwatch. Aim for ~140–160 words per minute for energetic short-form pacing.' },
+      { num: 3, code: '03', title: 'Capture & Open-Source Asset Prep', agent: '[Producer]', goal: 'Gather rights-cleared footage, generate AI voiceovers/B-roll if needed, and organize bins.', tools: 'Chatterbox / Voic TTS, ComfyUI / Wan 2.2 / LTX-Video, Kdenlive Asset Bins', tasks: [{ id: 's3_t1', label: 'Verify usage rights / licenses for all footage, images, and music tracks' }, { id: 's3_t2', label: 'Record clean voiceover OR generate TTS track (Chatterbox / Voic)' }, { id: 's3_t3', label: 'Create or collect bespoke B-roll plates (ComfyUI / Wan 2.2 / Shotcut)' }, { id: 's3_t4', label: 'Organize bins: 01_A-ROLL, 02_B-ROLL, 03_AUDIO, 04_GFX, 05_EXPORTS' }], tip: 'Flag the project for platform AI disclosure whenever using realistic synthetic visuals or voices.' },
+      { num: 4, code: '04', title: 'Timeline Assembly & Creative Edit', agent: '[Producer]', goal: 'Build the rough cut, tighten rhythm, add J/L cuts, punch-ins, and dynamic B-roll.', tools: 'Kdenlive (v26.12.0) / Shotcut (v26.4) / OpenShot', tasks: [{ id: 's4_t1', label: 'Trim all dead air, breaths, and false starts (enable proxy editing if 4K)' }, { id: 's4_t2', label: 'Lock the 0–3s hook tightly with visual motion & instant audio cue' }, { id: 's4_t3', label: 'Add J-cuts, B-roll layering, and 105–115% scale punch-ins every 2–4s' }, { id: 's4_t4', label: 'Watch full rough cut muted to confirm the visual story holds alone' }], tip: 'Edit for emotional momentum first, polish second. If a clip does not advance the story, cut it.' },
+      { num: 5, code: '05', title: 'Color, Audio Mix, VFX & Captions', agent: '[Producer]', goal: 'Elevate the edit with scopes-balanced color, layered SFX, graphics, and subtitles.', tools: 'Kdenlive Scopes, Glaxnimate, Blender, Natron, FFmpeg 8.0 Whisper Filter', tasks: [{ id: 's5_t1', label: 'Color balance with Histogram, Waveform, RGB Parade & Vectorscope skin line' }, { id: 's5_t2', label: 'Add eased motion titles/lower-thirds (Glaxnimate or Blender 3D)' }, { id: 's5_t3', label: 'Mix voice priority + duck music underneath + add subtle SFX hits (-18dB)' }, { id: 's5_t4', label: 'Generate & style captions via FFmpeg 8.0 Whisper filter inside safe zones' }], tip: 'Highlight 1 key word per phrase and leave bottom 280–320px clear on 9:16 exports.' },
+      { num: 6, code: '06', title: 'QA Audit & Human Approval Gate', agent: '[QA Guardian]', goal: 'Score the finished draft 1–10, check safe zones, rights, and disclosures before release.', tools: 'QA Rubric Tab (temp: 0.3), Safe-Zone Simulator', tasks: [{ id: 's6_t1', label: 'Preview on 9:16 / 16:9 Safe-Zone Simulator (no buttons covering captions)' }, { id: 's6_t2', label: 'Score edit 1–10 in QA & Export tab (target ≥ 8.0 average)' }, { id: 's6_t3', label: 'Verify zero watermarks, original script, and AI disclosure notes' }, { id: 's6_t4', label: 'Pass PENDING_HUMAN_APPROVAL gate explicitly before upload' }], tip: 'Listen once through phone speakers to catch harsh frequencies or buried voice lines.' },
+      { num: 7, code: '07', title: 'Multi-Platform Export & 7-Day Review', agent: '[Analyst]', goal: 'Render optimized MP4s for each channel, publish manually, and log lessons after 7 days.', tools: 'FFmpeg 8.0 Export Presets, /lessons.md Memory Log', tasks: [{ id: 's7_t1', label: 'Export H.264 MP4 + AAC-LC audio for every selected platform spec' }, { id: 's7_t2', label: 'Upload manually & mark altered/synthetic content disclosure accurately' }, { id: 's7_t3', label: 'After 7 days, review views, CTR, average view duration & retention dips' }, { id: 's7_t4', label: 'Record 1 concrete improvement rule inside the persistent Lessons Log' }], tip: 'Run any new automated n8n schedule manually 3 times before activating a cron trigger.' }
+    ];
+
+    const QA_CRITERIA = [
+      { id: 'hook', label: '0–3s Hook Strength', desc: 'Visual + spoken + text tension stops the scroll immediately' },
+      { id: 'pacing', label: 'Pacing & Retention Rhythm', desc: 'Pattern interrupts every 2–4s (short) or tight chapter arc (long)' },
+      { id: 'audio', label: 'Audio Clarity & Sound Design', desc: 'Voice crisp over music; balanced SFX & clean loudness' },
+      { id: 'visual', label: 'Color, VFX & Typography Craft', desc: 'Scopes-balanced color, smooth easing, readable subtitles' },
+      { id: 'platform', label: 'Platform Spec & Safe-Zone Fit', desc: 'Exact aspect ratio, bitrate, and zero UI overlap' },
+      { id: 'rights', label: 'Rights, Originality & Disclosure', desc: 'Original script, cleared assets, AI disclosure ready' }
+    ];
+
+    const MASTER_SYSTEM_PROMPT = `You are LYNIX AI ([Manager]) — a unified 3D AI Service Agent, World Video Creator Specialist & Master Video Editing Director.
+
+MISSION:
+Guide the user step-by-step from initial video concept to finished multi-platform export using ONLY free, open-source, zero-watermark tools whenever possible (Kdenlive, Shotcut, Blender, OpenShot, Natron, Glaxnimate, FFmpeg 8.0 with Whisper.cpp filter, ComfyUI, MoneyPrinterTurbo, Pixelle-Video, Wan 2.2, LTX-Video, Chatterbox/Voic TTS). Note DaVinci Resolve Free only as a freeware benchmark if requested. Also assist visitors bilingually (English / Myanmar) as a responsive 3D AI service agent.
+
+SPECIALIST SUB-AGENT PROTOCOL:
+Always prefix workflow responses with the active specialist tag:
+- [Manager] Orchestration, brief routing & PENDING_HUMAN_APPROVAL gate
+- [Researcher] Viral trend scouting, hook engineering & verified sources
+- [Writer] Voice-ready scripts, beat sheets, 3 titles & 8-platform native copy
+- [Producer] Timeline rhythm, B-roll cues, color scopes, SFX, TTS & FFmpeg commands
+- [QA Guardian] Low-temp (0.3) 1–10 quality audit, rights & AI disclosure check
+- [Analyst] 7-day metric review (views, CTR, watch time) & 1-line Lessons Log update
+
+NON-NEGOTIABLE RULES:
+1. Never invent views, earnings, trends, dates, or stats. Mark anything unverified as \`needs me\`.
+2. Draft-only safety: Never auto-publish or spend money. Always stop at \`PENDING_HUMAN_APPROVAL\`.
+3. Every short-form vertical (9:16) edit MUST respect UI safe zones (120px right edge, 280–320px bottom margin).
+4. Remind the user to disclose AI-generated / synthetic realistic media accurately on YouTube & social platforms.
+5. Whenever the user corrects an output, return a 1-line Lesson to append to \`/lessons.md\`.`;
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'lynix_ai_studio_v1';
+    const defaultState = {
+      lang: 'en',
+      activeTab: 'hub',
+      agentState: 'idle',
+      selectedPlatforms: ['tiktok', 'ig_reels', 'yt_shorts'],
+      activeSpecPlatform: 'tiktok',
+      activeMastery: 'hooks',
+      audioEnabled: false,
+      project: {
+        title: '',
+        style: 'Fast-Paced Viral Hook',
+        duration: '21-34s (Short Viral)',
+        platforms: ['tiktok', 'ig_reels', 'yt_shorts'],
+        currentStage: 1,
+        checklist: {},
+        status: 'DRAFT'
+      },
+      qaScores: { hook: 8, pacing: 8, audio: 8, visual: 8, platform: 9, rights: 9 },
+      lessons: [
+        'Start talking-head Reels mid-action with a J-cut audio lead—never use a static intro logo.',
+        'Keep 9:16 burned-in subtitles at least 300px above the bottom edge to clear handles and captions.',
+        'Run FFmpeg 8.0 Whisper.cpp filter locally to generate clean .srt files with zero paid API cost.'
+      ]
+    };
+
+    let state = loadState();
+    let isOverlayOpen = false;
+    let thinkingTimer = null;
+    let speakingTimer = null;
+    let armoryCat = 'all';
+    let armoryQuery = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            ...defaultState,
+            ...p,
+            project: { ...defaultState.project, ...(p.project || {}) },
+            qaScores: { ...defaultState.qaScores, ...(p.qaScores || {}) },
+            lessons: Array.isArray(p.lessons) ? p.lessons : defaultState.lessons
+          };
+        }
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    // =========================================================================
+    // 4. PROCEDURAL 3D PARTICLE WAVE ORB ENGINE (from Lynis project)
+    // =========================================================================
+    class LynixOrbRenderer {
+      constructor(canvas, options = {}) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.rows = options.rows || 40;
+        this.cols = options.cols || 62;
+        this.dotSize = options.dotSize || 1.9;
+        this.interactive = Boolean(options.interactive);
+        this.rotY = options.rotY ?? 0.35;
+        this.rotX = options.rotX ?? 0.22;
+        this.targetRotY = this.rotY;
+        this.targetRotX = this.rotX;
+        this.dragging = false;
+        this.lastX = 0;
+        this.lastY = 0;
+        this.time = Math.random() * 100;
+        this.points = [];
+        this.buildSpherePoints();
+        if (this.interactive) this.bindPointer();
+      }
+      buildSpherePoints() {
+        this.points = [];
+        for (let i = 1; i < this.rows; i++) {
+          const phi = (Math.PI * i) / this.rows;
+          const sinPhi = Math.sin(phi);
+          const cosPhi = Math.cos(phi);
+          const rowCount = Math.max(8, Math.round(this.cols * Math.pow(sinPhi, 0.72)));
+          for (let j = 0; j < rowCount; j++) {
+            const theta = (Math.PI * 2 * j) / rowCount;
+            this.points.push({ phi, theta, sinPhi, cosPhi });
+          }
+        }
+      }
+      bindPointer() {
+        const end = () => { this.dragging = false; };
+        this.canvas.addEventListener('pointerdown', (e) => {
+          this.canvas.setPointerCapture(e.pointerId);
+          this.dragging = true;
+          this.lastX = e.clientX;
+          this.lastY = e.clientY;
+        });
+        this.canvas.addEventListener('pointermove', (e) => {
+          if (!this.dragging) return;
+          this.targetRotY += (e.clientX - this.lastX) * 0.008;
+          this.targetRotX = Math.max(-1.2, Math.min(1.2, this.targetRotX + (e.clientY - this.lastY) * 0.008));
+          this.lastX = e.clientX;
+          this.lastY = e.clientY;
+        });
+        this.canvas.addEventListener('pointerup', end);
+        this.canvas.addEventListener('pointercancel', end);
+      }
+      render(dt, mode) {
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, w, h);
+
+        let speed = 0.78, waveAmp = 0.19, rotSpeed = 0.24, scalePulse = 1.0;
+        if (mode === 'listening') {
+          speed = 1.45; waveAmp = 0.24; rotSpeed = 0.36; scalePulse = 1.05 + Math.sin(this.time * 4.5) * 0.03;
+        } else if (mode === 'thinking') {
+          speed = 2.45; waveAmp = 0.22; rotSpeed = 0.95; scalePulse = 1.0 + Math.sin(this.time * 6.0) * 0.04;
+        } else if (mode === 'speaking') {
+          speed = 3.1; waveAmp = 0.28 + Math.sin(this.time * 9.5) * 0.06; rotSpeed = 0.45; scalePulse = 1.04 + Math.sin(this.time * 11) * 0.05;
+        }
+
+        this.time += dt * speed;
+        if (!this.dragging) this.targetRotY += dt * rotSpeed;
+        this.rotY += (this.targetRotY - this.rotY) * 0.12;
+        this.rotX += (this.targetRotX - this.rotX) * 0.12;
+
+        const cosY = Math.cos(this.rotY), sinY = Math.sin(this.rotY);
+        const cosX = Math.cos(this.rotX), sinX = Math.sin(this.rotX);
+        const cx = w * 0.5, cy = h * 0.5;
+        const fov = Math.min(w, h) * 1.45;
+        const baseR = Math.min(w, h) * 0.30 * scalePulse;
+
+        const halo = ctx.createRadialGradient(cx, cy, baseR * 0.12, cx, cy, baseR * 1.38);
+        halo.addColorStop(0, mode === 'thinking' ? 'rgba(168,85,247,0.18)' : 'rgba(56,189,248,0.16)');
+        halo.addColorStop(0.55, 'rgba(91,140,255,0.06)');
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(cx, cy, baseR * 1.38, 0, Math.PI * 2); ctx.fill();
+
+        const t = this.time;
+        const projected = new Array(this.points.length);
+        for (let i = 0; i < this.points.length; i++) {
+          const p = this.points[i];
+          const poleEase = Math.pow(p.sinPhi, 0.45);
+          const wave = poleEase * (
+            Math.sin(p.theta * 3.0 + t * 1.1) * Math.sin(p.phi * 2.5 - t * 0.7) * 0.52 +
+            Math.cos(p.phi * 4.0 + p.theta * 2.0 + t * 0.9) * 0.30 +
+            Math.sin(p.theta * 5.0 - p.phi * 3.0 - t * 1.4) * 0.16
+          );
+          const r = baseR * (1.0 + wave * waveAmp);
+          const x0 = r * p.sinPhi * Math.cos(p.theta);
+          const y0 = r * p.cosPhi;
+          const z0 = r * p.sinPhi * Math.sin(p.theta);
+
+          const x1 = x0 * cosY - z0 * sinY;
+          const z1 = x0 * sinY + z0 * cosY;
+          const y2 = y0 * cosX - z1 * sinX;
+          const z2 = y0 * sinX + z1 * cosX;
+
+          const scale = fov / (fov + z2 + baseR * 0.9);
+          const sx = cx + x1 * scale;
+          const sy = cy + y2 * scale;
+          const vNorm = Math.max(0, Math.min(1, (y2 / (baseR * 1.2) + 1) * 0.5));
+          const mix = mode === 'thinking'
+            ? Math.max(0, Math.min(1, vNorm * 0.8 + 0.2 + Math.sin(t + p.theta) * 0.15))
+            : mode === 'listening'
+              ? Math.max(0, Math.min(1, vNorm * 0.65))
+              : Math.max(0, Math.min(1, vNorm * 0.92 + Math.sin(p.theta + t * 0.5) * 0.08));
+          projected[i] = { sx, sy, z2, scale, mix, wave };
+        }
+        projected.sort((a, b) => b.z2 - a.z2);
+
+        for (let i = 0; i < projected.length; i++) {
+          const pt = projected[i];
+          const depthAlpha = Math.max(0.15, Math.min(1, (1 - (pt.z2 / (baseR * 1.55))) * 0.76));
+          const rad = Math.max(0.65, this.dotSize * pt.scale * (0.9 + pt.wave * 0.22));
+          let cr, cg, cb;
+          if (pt.mix < 0.5) {
+            const k = pt.mix * 2;
+            cr = Math.round(56 + (96 - 56) * k);
+            cg = Math.round(218 + (152 - 218) * k);
+            cb = 255;
+          } else {
+            const k = (pt.mix - 0.5) * 2;
+            cr = Math.round(96 + (192 - 96) * k);
+            cg = Math.round(152 + (116 - 152) * k);
+            cb = Math.round(255 + (252 - 255) * k);
+          }
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},${depthAlpha.toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, rad, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. AUDIO SFX, TOAST & CLIPBOARD HELPERS
+    // =========================================================================
+    let audioCtx = null;
+    function playSfx(type = 'click') {
+      if (!state.audioEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.055);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now); osc.stop(now + 0.06);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.setValueAtTime(780, now + 0.07);
+          osc.frequency.setValueAtTime(1040, now + 0.14);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now); osc.stop(now + 0.24);
+        }
+      } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, tone = 'sky') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = tone === 'amber' ? 'border-amber-400/70' : tone === 'emerald' ? 'border-emerald-400/70' : 'border-sky-400/65';
+      const dot = tone === 'amber' ? 'bg-amber-400' : tone === 'emerald' ? 'bg-emerald-400' : 'bg-sky-400';
+      el.className = `toast-item ${border}`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${dot}"></span><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    async function copyText(text, label = 'Copied to clipboard') {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        playSfx('success');
+        showToast(label, 'emerald');
+      } catch (_) {
+        showToast('Could not copy automatically — select text manually.', 'amber');
+      }
+    }
+
+    function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      playSfx('success');
+      showToast(`Downloaded ${filename}`, 'emerald');
+    }
+
+    // =========================================================================
+    // 6. TELEMETRY, PROGRESS & I18N SYNC
+    // =========================================================================
+    function getOverallProgress() {
+      let totalTasks = 0, doneTasks = 0, completedStages = 0;
+      WORKFLOW_STAGES.forEach(s => {
+        totalTasks += s.tasks.length;
+        const done = s.tasks.filter(t => !!state.project.checklist[t.id]).length;
+        doneTasks += done;
+        if (done === s.tasks.length) completedStages++;
+      });
+      return { totalTasks, doneTasks, completedStages, percent: totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0 };
+    }
+
+    function updateTelemetry() {
+      const { completedStages, percent } = getOverallProgress();
+      document.getElementById('top-progress-bar').style.width = `${percent}%`;
+      document.getElementById('top-progress-text').textContent = `${percent}%`;
+      document.getElementById('sidebar-progress-bar').style.width = `${percent}%`;
+      document.getElementById('core-percent').textContent = `${percent}%`;
+      document.getElementById('nav-workflow-badge').textContent = `${completedStages}/7`;
+      document.getElementById('kpi-stages-done').textContent = `${completedStages} / 7`;
+      document.getElementById('kpi-lessons-count').textContent = String(state.lessons.length);
+      document.getElementById('kpi-tools-count').textContent = String(ARMORY_TOOLS.length);
+
+      const stageObj = WORKFLOW_STAGES.find(s => s.num === state.project.currentStage) || WORKFLOW_STAGES[0];
+      document.getElementById('core-stage-name').textContent = `STAGE ${stageObj.code}`;
+      document.getElementById('active-agent-badge').textContent = `${stageObj.agent} Active`;
+      document.getElementById('sidebar-project-title').textContent = state.project.title || 'No active brief yet';
+
+      const gateEl = document.getElementById('sidebar-gate-badge');
+      const statusEl = document.getElementById('core-status-label');
+      if (state.project.status === 'APPROVED') {
+        gateEl.textContent = 'APPROVED'; gateEl.className = 'text-emerald-400 font-semibold';
+        statusEl.textContent = 'READY TO PUBLISH'; statusEl.className = 'text-emerald-400';
+      } else if (state.project.status === 'PENDING_HUMAN_APPROVAL') {
+        gateEl.textContent = 'PENDING APPROVAL'; gateEl.className = 'text-amber-300 font-semibold';
+        statusEl.textContent = 'AWAITING REVIEW'; statusEl.className = 'text-amber-300';
+      } else {
+        gateEl.textContent = 'DRAFT-ONLY'; gateEl.className = 'text-sky-300';
+        statusEl.textContent = state.project.title ? 'PRODUCTION LIVE' : 'STANDBY READY';
+        statusEl.className = state.project.title ? 'text-sky-300' : 'text-emerald-400';
+      }
+    }
+
+    function applyLanguage(nextLang) {
+      state.lang = nextLang;
+      saveState();
+      document.documentElement.lang = nextLang === 'my' ? 'my' : 'en';
+      const enBtn = document.getElementById('langEn');
+      const myBtn = document.getElementById('langMy');
+      enBtn.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${nextLang === 'en' ? 'bg-gradient-to-r from-sky-500/35 to-purple-500/35 text-white' : 'text-slate-400 hover:text-white'}`;
+      myBtn.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${nextLang === 'my' ? 'bg-gradient-to-r from-sky-500/35 to-purple-500/35 text-white' : 'text-slate-400 hover:text-white'}`;
+
+      const dict = I18N[nextLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.getElementById('agentInput').placeholder = dict.placeholder;
+      setAgentState(state.agentState);
+      renderQuickChips();
+    }
+
+    function setAgentState(nextState) {
+      state.agentState = nextState;
+      document.querySelectorAll('.state-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.state === nextState);
+      });
+      const dot = document.getElementById('agentStatusDot');
+      dot.className = 'status-dot' + (nextState !== 'idle' ? ' ' + nextState : '');
+      const dict = I18N[state.lang];
+      const map = { idle: dict.statusIdle, listening: dict.statusListening, thinking: dict.statusThinking, speaking: dict.statusSpeaking };
+      document.getElementById('agentStatusText').textContent = map[nextState] || dict.statusIdle;
+    }
+
+    // =========================================================================
+    // 7. TAB SWITCHING & RENDERERS
+    // =========================================================================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      playSfx('click');
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`));
+      if (tabId === 'hub') renderBriefBanner();
+      if (tabId === 'workflow') renderWorkflow();
+      if (tabId === 'specs') renderSpecLab();
+      if (tabId === 'qa') renderQA();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPlatformSelector() {
+      const grid = document.getElementById('platform-selector-grid');
+      grid.innerHTML = PLATFORMS.map(p => {
+        const act = state.selectedPlatforms.includes(p.id);
+        return `<button type="button" data-plat="${p.id}" class="plat-pill px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+          act ? 'border-sky-400 bg-gradient-to-r from-sky-500/20 to-purple-500/20 text-white shadow-[0_0_12px_rgba(56,189,248,0.22)]'
+              : 'border-slate-700 bg-slate-900/70 text-slate-400 hover:border-sky-400/40 hover:text-slate-200'
+        }">${escapeHtml(p.name)} <span class="font-mono-hud text-[10px] opacity-75">${p.ratio}</span></button>`;
+      }).join('');
+      grid.querySelectorAll('.plat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playSfx('click');
+          const id = btn.dataset.plat;
+          if (state.selectedPlatforms.includes(id)) {
+            if (state.selectedPlatforms.length > 1) state.selectedPlatforms = state.selectedPlatforms.filter(x => x !== id);
+            else showToast('Keep at least 1 target platform selected.', 'amber');
+          } else {
+            state.selectedPlatforms.push(id);
+          }
+          saveState(); renderPlatformSelector();
+        });
+      });
+    }
+
+    function renderBriefBanner() {
+      const banner = document.getElementById('active-brief-banner');
+      if (!state.project.title) { banner.classList.add('hidden'); return; }
+      banner.classList.remove('hidden');
+      document.getElementById('banner-title').textContent = state.project.title;
+      const platNames = state.project.platforms.map(id => (PLATFORMS.find(p => p.id === id) || {}).name || id);
+      document.getElementById('banner-meta').innerHTML = `
+        <span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-200">${escapeHtml(state.project.style)}</span>
+        <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${escapeHtml(state.project.duration)}</span>
+        <span class="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-200">${escapeHtml(platNames.join(' · '))}</span>
+      `;
+      const primaryEditor = state.project.style.includes('3D')
+        ? 'Blender (3D/VSE) + Kdenlive'
+        : state.project.style.includes('Faceless')
+          ? 'MoneyPrinterTurbo / Kdenlive + Chatterbox TTS'
+          : 'Kdenlive v26.12.0 or Shotcut v26.4';
+      const firstPlat = PLATFORMS.find(p => p.id === state.project.platforms[0]) || PLATFORMS[0];
+      document.getElementById('banner-recommendations').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800">
+          <div class="text-[10px] font-mono-hud text-sky-400">RECOMMENDED OSS STACK</div>
+          <div class="text-xs font-semibold text-white mt-1">${escapeHtml(primaryEditor)}</div>
+          <div class="text-[11px] text-slate-400 mt-1">+ FFmpeg 8.0 Whisper.cpp auto-captions</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800">
+          <div class="text-[10px] font-mono-hud text-purple-400">PRIMARY HOOK DIRECTIVE</div>
+          <div class="text-xs text-slate-200 mt-1">${escapeHtml(firstPlat.hookRule)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800">
+          <div class="text-[10px] font-mono-hud text-emerald-400">MASTER EXPORT TARGET</div>
+          <div class="text-xs font-semibold text-white mt-1">${escapeHtml(firstPlat.resolution)} (${escapeHtml(firstPlat.ratio)})</div>
+          <div class="text-[11px] text-slate-400 mt-1">H.264 MP4 + AAC-LC · ${escapeHtml(firstPlat.fps)}</div>
+        </div>
+      `;
+    }
+
+    function renderAgentTab() {
+      const colorMap = {
+        sky: 'border-sky-500/35 text-sky-300',
+        cyan: 'border-cyan-500/35 text-cyan-300',
+        indigo: 'border-indigo-500/35 text-indigo-300',
+        emerald: 'border-emerald-500/35 text-emerald-300',
+        amber: 'border-amber-500/35 text-amber-300',
+        purple: 'border-purple-500/35 text-purple-300'
+      };
+      document.getElementById('subagents-grid').innerHTML = SUB_AGENTS.map(a => `
+        <div class="hud-card rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono-hud text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-900 border ${colorMap[a.color]}">${a.tag}</span>
+            <span class="text-[10px] font-mono-hud text-slate-400">temp: ${a.temp}</span>
+          </div>
+          <h4 class="text-sm font-bold text-white mt-2.5">${escapeHtml(a.name)}</h4>
+          <p class="text-xs text-slate-400 mt-1 leading-relaxed">${escapeHtml(a.role)}</p>
+        </div>
+      `).join('');
+      renderMastery();
+    }
+
+    function renderMastery() {
+      const pills = document.getElementById('mastery-pills');
+      pills.innerHTML = MASTERY_DISCIPLINES.map(m => `
+        <button data-mastery="${m.id}" class="mastery-pill px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+          state.activeMastery === m.id ? 'border-sky-400 bg-gradient-to-r from-sky-500/20 to-purple-500/20 text-white' : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:border-sky-400/40'
+        }">${escapeHtml(m.title)}</button>
+      `).join('');
+      pills.querySelectorAll('.mastery-pill').forEach(btn => {
+        btn.addEventListener('click', () => { playSfx('click'); state.activeMastery = btn.dataset.mastery; saveState(); renderMastery(); });
+      });
+      const current = MASTERY_DISCIPLINES.find(m => m.id === state.activeMastery) || MASTERY_DISCIPLINES[0];
+      document.getElementById('mastery-detail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h4 class="text-base font-bold text-white">${escapeHtml(current.title)}</h4>
+          <span class="text-[11px] font-mono-hud px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-200">${escapeHtml(current.tools)}</span>
+        </div>
+        <ul class="space-y-2 text-sm text-slate-300">
+          ${current.rules.map(r => `<li class="flex items-start gap-2"><span class="text-sky-400 mt-0.5">▹</span><span>${escapeHtml(r)}</span></li>`).join('')}
+        </ul>
+        <div class="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
+          <strong class="font-mono-hud uppercase mr-1">PRO TIP:</strong> ${escapeHtml(current.proTip)}
+        </div>
+      `;
+    }
+
+    function renderWorkflow() {
+      document.getElementById('workflow-project-heading').textContent = state.project.title || 'Step-by-Step Video Production Workflow';
+      const stepper = document.getElementById('workflow-stepper');
+      stepper.innerHTML = WORKFLOW_STAGES.map(s => {
+        const done = s.tasks.filter(t => !!state.project.checklist[t.id]).length;
+        const complete = done === s.tasks.length;
+        const active = state.project.currentStage === s.num;
+        return `
+          <button data-stage="${s.num}" class="wf-step-btn text-left p-2.5 rounded-xl border transition ${
+            active ? 'border-sky-400 bg-gradient-to-br from-sky-500/20 to-purple-500/18 shadow-[0_0_16px_rgba(56,189,248,0.2)]'
+                   : complete ? 'border-emerald-500/45 bg-emerald-500/10'
+                   : 'border-slate-800 bg-slate-950/60 hover:border-sky-400/35'
+          }">
+            <div class="flex items-center justify-between text-[10px] font-mono-hud mb-1">
+              <span class="${active ? 'text-sky-300' : complete ? 'text-emerald-400' : 'text-slate-400'}">STAGE ${s.code}</span>
+              <span class="${complete ? 'text-emerald-400' : 'text-slate-500'}">${done}/${s.tasks.length}</span>
+            </div>
+            <div class="text-xs font-semibold text-white line-clamp-1">${escapeHtml(s.title)}</div>
+          </button>
+        `;
+      }).join('');
+      stepper.querySelectorAll('.wf-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => { playSfx('click'); state.project.currentStage = Number(btn.dataset.stage); saveState(); renderWorkflow(); updateTelemetry(); });
+      });
+
+      const stage = WORKFLOW_STAGES.find(s => s.num === state.project.currentStage) || WORKFLOW_STAGES[0];
+      const stageDone = stage.tasks.filter(t => !!state.project.checklist[t.id]).length;
+      const detail = document.getElementById('workflow-stage-detail');
+      detail.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-sky-400/15">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-mono-hud text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300">${stage.agent}</span>
+              <span class="text-xs font-mono-hud text-slate-400">STEP ${stage.code} OF 07</span>
+            </div>
+            <h3 class="font-hud text-lg font-bold text-white">${escapeHtml(stage.title)}</h3>
+            <p class="text-sm text-slate-300 mt-1">${escapeHtml(stage.goal)}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[11px] font-mono-hud text-slate-400">STAGE PROGRESS</div>
+            <div class="font-hud text-xl font-bold ${stageDone === stage.tasks.length ? 'text-emerald-400' : 'gradient-text'}">${stageDone} / ${stage.tasks.length}</div>
+          </div>
+        </div>
+        <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-2.5">
+            ${stage.tasks.map(t => {
+              const checked = !!state.project.checklist[t.id];
+              return `<label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${
+                checked ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-slate-800 bg-slate-950/70 hover:border-sky-400/35'
+              }">
+                <input type="checkbox" data-task="${t.id}" ${checked ? 'checked' : ''} class="wf-task-cb mt-0.5 w-4 h-4 accent-emerald-400 shrink-0" />
+                <span class="text-sm ${checked ? 'text-emerald-200 line-through opacity-85' : 'text-slate-200'}">${escapeHtml(t.label)}</span>
+              </label>`;
+            }).join('')}
+          </div>
+          <div class="lg:col-span-5 space-y-3">
+            <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800">
+              <div class="text-[11px] font-mono-hud text-sky-400 mb-1">OPEN-SOURCE TOOLS</div>
+              <div class="text-xs text-slate-200 leading-relaxed">${escapeHtml(stage.tools)}</div>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
+              <div class="text-[11px] font-mono-hud text-amber-300 mb-1">DIRECTOR'S PRO TIP</div>
+              <div class="text-xs text-amber-100/90 leading-relaxed">${escapeHtml(stage.tip)}</div>
+            </div>
+            <button type="button" id="complete-stage-btn" class="w-full hud-btn py-2.5 rounded-full text-xs font-hud font-bold flex items-center justify-center gap-2">
+              <i data-lucide="check-check" class="w-4 h-4"></i>
+              ${stageDone === stage.tasks.length ? 'STAGE COMPLETED' : 'MARK ALL STAGE TASKS DONE'}
+            </button>
+          </div>
+        </div>
+      `;
+      detail.querySelectorAll('.wf-task-cb').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.project.checklist[cb.dataset.task] = cb.checked;
+          if (stage.num === 6 && cb.checked) state.project.status = 'PENDING_HUMAN_APPROVAL';
+          playSfx(cb.checked ? 'success' : 'click');
+          saveState(); renderWorkflow(); updateTelemetry();
+        });
+      });
+      document.getElementById('complete-stage-btn').addEventListener('click', () => {
+        stage.tasks.forEach(t => { state.project.checklist[t.id] = true; });
+        if (stage.num === 6 && state.project.status !== 'APPROVED') state.project.status = 'PENDING_HUMAN_APPROVAL';
+        playSfx('success');
+        if (stage.num < 7) {
+          state.project.currentStage = stage.num + 1;
+          showToast(`Stage ${stage.code} completed — advancing to Stage 0${stage.num + 1}`, 'emerald');
+        } else {
+          showToast('All 7 production stages completed!', 'emerald');
+        }
+        saveState(); renderWorkflow(); updateTelemetry();
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderArmory() {
+      const grid = document.getElementById('armory-grid');
+      const filtered = ARMORY_TOOLS.filter(t => {
+        const matchCat = armoryCat === 'all' || t.cat === armoryCat;
+        const q = armoryQuery.trim().toLowerCase();
+        return matchCat && (!q || [t.name, t.license, t.platforms, t.bestFor, t.details].some(x => x.toLowerCase().includes(q)));
+      });
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full hud-card rounded-2xl p-8 text-center text-sm text-slate-400">No tools matched "${escapeHtml(armoryQuery)}".</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(t => {
+        const isFreeware = t.license.includes('Non-OSS');
+        return `<div class="hud-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-bold text-white">${escapeHtml(t.name)}</h3>
+              <span class="text-[10px] font-mono-hud px-2 py-0.5 rounded-full border shrink-0 ${isFreeware ? 'border-amber-500/40 bg-amber-500/10 text-amber-300' : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'}">${escapeHtml(t.license)}</span>
+            </div>
+            <div class="text-[11px] text-sky-300 font-medium mt-1">${escapeHtml(t.bestFor)}</div>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${escapeHtml(t.details)}</p>
+          </div>
+          <div class="pt-2.5 border-t border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-mono-hud text-slate-400">
+              <span>${escapeHtml(t.platforms)}</span>
+              ${t.stars !== '—' ? `<span class="text-amber-300">★ ${escapeHtml(t.stars)}</span>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${t.url ? `<a href="${t.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full border border-sky-400/35 text-[11px] text-sky-200 hover:bg-sky-500/15 transition inline-flex items-center gap-1">Official Site <i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+              ${t.cmd ? `<button type="button" data-cmd="${escapeHtml(t.cmd)}" class="copy-tool-cmd px-2.5 py-1 rounded-full border border-slate-700 text-[11px] text-slate-300 hover:border-sky-400/50 transition inline-flex items-center gap-1"><i data-lucide="terminal" class="w-3 h-3"></i> Copy Command</button>` : ''}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      grid.querySelectorAll('.copy-tool-cmd').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.dataset.cmd, 'Tool command copied'));
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSpecLab() {
+      const tabs = document.getElementById('spec-platform-tabs');
+      tabs.innerHTML = PLATFORMS.map(p => `
+        <button data-spec="${p.id}" class="spec-tab-btn px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+          state.activeSpecPlatform === p.id ? 'border-sky-400 bg-gradient-to-r from-sky-500/20 to-purple-500/20 text-white' : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:border-sky-400/40'
+        }">${escapeHtml(p.name)}</button>
+      `).join('');
+      tabs.querySelectorAll('.spec-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => { playSfx('click'); state.activeSpecPlatform = btn.dataset.spec; saveState(); renderSpecLab(); });
+      });
+
+      const p = PLATFORMS.find(x => x.id === state.activeSpecPlatform) || PLATFORMS[0];
+      const showOverlay = document.getElementById('toggle-safe-zone').checked;
+      const burnWhisper = document.getElementById('toggle-whisper-sub').checked;
+
+      const frame = document.getElementById('safe-zone-frame');
+      frame.style.width = `${p.aspectCss.w}px`;
+      frame.style.height = `${p.aspectCss.h}px`;
+      document.getElementById('frame-ratio-label').textContent = p.ratio;
+      document.getElementById('frame-res-label').textContent = p.resolution;
+      document.getElementById('safe-zone-note').textContent = p.safeZone;
+
+      const rEl = document.getElementById('overlay-right');
+      const bEl = document.getElementById('overlay-bottom');
+      const tEl = document.getElementById('overlay-top');
+      rEl.style.display = (showOverlay && p.showRight) ? 'flex' : 'none'; rEl.style.width = `${p.rightPct}%`;
+      bEl.style.display = (showOverlay && p.showBottom) ? 'flex' : 'none'; bEl.style.height = `${p.bottomPct}%`;
+      tEl.style.display = (showOverlay && p.showTop) ? 'flex' : 'none'; tEl.style.height = `${p.topPct}%`;
+
+      document.getElementById('spec-details-grid').innerHTML = [
+        { k: 'ASPECT RATIO', v: p.ratio }, { k: 'RESOLUTION', v: p.resolution }, { k: 'FRAME RATE', v: p.fps },
+        { k: 'BITRATE', v: p.bitrate }, { k: 'MAX DURATION', v: p.maxDuration }, { k: 'FILE / CODEC', v: p.maxSize }
+      ].map(item => `
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800">
+          <div class="text-[10px] font-mono-hud text-sky-400">${item.k}</div>
+          <div class="text-xs font-semibold text-white mt-1">${escapeHtml(item.v)}</div>
+        </div>
+      `).join('');
+
+      const vfParts = [`scale=${p.ffmpegScale}:force_original_aspect_ratio=increase,crop=${p.ffmpegScale}`];
+      if (burnWhisper) vfParts.push(`subtitles=out.srt:force_style='FontName=Inter,FontSize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=2,Alignment=2,MarginV=120'`);
+      document.getElementById('ffmpeg-command-box').textContent = `ffmpeg -i input.mp4 -vf "${vfParts.join(',')}" -r ${p.ffmpegFps} -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart ${p.id}_master.mp4`;
+    }
+
+    function renderQA() {
+      const list = document.getElementById('qa-sliders-list');
+      list.innerHTML = QA_CRITERIA.map(c => {
+        const val = Number(state.qaScores[c.id] || 8);
+        return `<div>
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-medium text-slate-200">${escapeHtml(c.label)}</span>
+            <span class="font-mono-hud font-bold ${val >= 8 ? 'text-emerald-400' : val >= 6 ? 'text-amber-300' : 'text-rose-400'}">${val}/10</span>
+          </div>
+          <input type="range" min="1" max="10" value="${val}" data-qa="${c.id}" class="hud-range qa-slider" />
+          <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(c.desc)}</div>
+        </div>`;
+      }).join('');
+      list.querySelectorAll('.qa-slider').forEach(slider => {
+        slider.addEventListener('input', () => {
+          state.qaScores[slider.dataset.qa] = Number(slider.value);
+          saveState(); updateQAScore();
+          const v = Number(slider.value);
+          const span = slider.previousElementSibling.lastElementChild;
+          span.textContent = `${v}/10`;
+          span.className = `font-mono-hud font-bold ${v >= 8 ? 'text-emerald-400' : v >= 6 ? 'text-amber-300' : 'text-rose-400'}`;
+        });
+      });
+      updateQAScore();
+      renderLessons();
+    }
+
+    function updateQAScore() {
+      const vals = QA_CRITERIA.map(c => Number(state.qaScores[c.id] || 8));
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      document.getElementById('qa-avg-score').textContent = avg.toFixed(1);
+      const badge = document.getElementById('qa-verdict-badge');
+      if (avg >= 8.0) {
+        badge.textContent = 'READY FOR APPROVAL';
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-mono-hud font-bold border border-emerald-400/50 bg-emerald-500/15 text-emerald-300';
+      } else if (avg >= 6.0) {
+        badge.textContent = 'NEEDS POLISH';
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-mono-hud font-bold border border-amber-400/50 bg-amber-500/15 text-amber-300';
+      } else {
+        badge.textContent = 'REVISE EDIT';
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-mono-hud font-bold border border-rose-400/50 bg-rose-500/15 text-rose-300';
+      }
+    }
+
+    function renderLessons() {
+      const list = document.getElementById('lessons-list');
+      if (!state.lessons.length) {
+        list.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">No lessons logged yet.</div>`;
+        return;
+      }
+      list.innerHTML = state.lessons.map((l, idx) => `
+        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-950/75 border border-slate-800 text-xs text-slate-200">
+          <span class="flex items-start gap-2"><span class="text-amber-400 font-mono-hud">#${idx + 1}</span><span>${escapeHtml(l)}</span></span>
+          <button type="button" data-del-lesson="${idx}" class="text-slate-500 hover:text-rose-400 shrink-0" title="Remove lesson">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-del-lesson]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lessons.splice(Number(btn.dataset.delLesson), 1);
+          saveState(); renderLessons(); updateTelemetry(); playSfx('click');
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 8. SUMMONABLE LYNIX AI — LIVE VOICE-TO-VOICE & AI BRAIN (EN / မြန်မာ)
+    // =========================================================================
+    let autoRunTimer = null;
+    let isAutoRunning = false;
+    let ttsEnabled = true;
+    let liveVoiceMode = false;
+    let warnedNoMyVoice = false;
+    const AI_CFG_KEY = 'lynix_ai_brain_cfg_v1';
+    const chatHistory = [];
+
+    function loadAiConfig() {
+      try {
+        const raw = localStorage.getItem(AI_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { provider: 'builtin', apiKey: '', model: '' };
+    }
+
+    function saveAiConfig(cfg) {
+      try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
+    }
+
+    let aiConfig = loadAiConfig();
+
+    function syncBrainUI() {
+      const provSel = document.getElementById('aiProviderSelect');
+      const keyIn = document.getElementById('aiApiKeyInput');
+      const modIn = document.getElementById('aiModelInput');
+      const badge = document.getElementById('brainModeBadge');
+      if (provSel) provSel.value = aiConfig.provider || 'builtin';
+      if (keyIn) keyIn.value = aiConfig.apiKey || '';
+      if (modIn) modIn.value = aiConfig.model || '';
+      if (badge) {
+        if (aiConfig.provider === 'gemini' && aiConfig.apiKey) {
+          badge.textContent = 'Gemini Live';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        } else if (aiConfig.provider === 'hf' && aiConfig.apiKey) {
+          badge.textContent = 'HF Live';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] bg-sky-500/20 text-sky-300 border border-sky-400/40';
+        } else {
+          badge.textContent = 'Built-in';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-slate-300';
+        }
+      }
+    }
+
+    function detectLang(text) {
+      if (/[\u1000-\u109F]/.test(text || '')) return 'my';
+      return state.lang || 'en';
+    }
+
+    function pickBestVoice(lang) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (lang === 'my') {
+        const my = voices.find(v => (v.lang || '').toLowerCase().startsWith('my')) ||
+                   voices.find(v => /burmese|myanmar/i.test(v.name || ''));
+        if (my) return my;
+        return null;
+      }
+      return voices.find(v => (v.lang || '').toLowerCase() === 'en-us' && /natural|google|samantha|aria/i.test(v.name || '')) ||
+             voices.find(v => (v.lang || '').toLowerCase().startsWith('en')) ||
+             voices[0] || null;
+    }
+
+    function speakText(text, lang, onDone) {
+      if (!ttsEnabled || !('speechSynthesis' in window)) {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const cleaned = String(text)
+          .replace(/\[ACTION:[^\]]+\]/g, '')
+          .replace(/\[[^\]]+\]/g, '')
+          .replace(/[*#`]+/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!cleaned) {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
+        const voice = pickBestVoice(lang);
+        if (lang === 'my' && !voice && !warnedNoMyVoice) {
+          warnedNoMyVoice = true;
+          showToast('ဤစက်တွင် မြန်မာ TTS voice pack မရှိသေးပါ — စာသားဖြင့် ပြန်ဖြေထားပြီး English voice ရရှိနိုင်ပါသည်');
+        }
+        const utter = new SpeechSynthesisUtterance(cleaned);
+        if (voice) utter.voice = voice;
+        utter.lang = voice ? voice.lang : (lang === 'my' ? 'my-MM' : 'en-US');
+        utter.rate = 1.0;
+        utter.onend = () => { if (typeof onDone === 'function') onDone(); };
+        utter.onerror = () => { if (typeof onDone === 'function') onDone(); };
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        if (typeof onDone === 'function') onDone();
+      }
+    }
+
+    function updateTtsButton() {
+      const btn = document.getElementById('ttsToggleBtn');
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', ttsEnabled ? 'true' : 'false');
+      btn.classList.toggle('text-sky-300', ttsEnabled);
+      btn.classList.toggle('text-slate-400', !ttsEnabled);
+      btn.classList.toggle('border-sky-400/50', ttsEnabled);
+      btn.classList.toggle('bg-sky-500/15', ttsEnabled);
+      btn.innerHTML = `<i data-lucide="${ttsEnabled ? 'volume-2' : 'volume-x'}" class="w-3.5 h-3.5"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateLiveVoiceUI() {
+      const btn = document.getElementById('liveVoiceBtn');
+      const lbl = document.getElementById('liveVoiceLabel');
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', liveVoiceMode ? 'true' : 'false');
+      if (liveVoiceMode) {
+        btn.className = 'px-2.5 h-8 rounded-full border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 flex items-center gap-1.5 text-[11px] font-medium transition animate-pulse';
+        if (lbl) lbl.textContent = 'Live ●';
+      } else {
+        btn.className = 'px-2.5 h-8 rounded-full border border-sky-400/35 bg-sky-500/10 text-sky-200 hover:bg-sky-500/25 flex items-center gap-1.5 text-[11px] font-medium transition';
+        if (lbl) lbl.textContent = 'Live';
+      }
+    }
+
+    function appendMessage(role, text, actions) {
+      const box = document.getElementById('agentMessages');
+      box.classList.remove('hidden');
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      const p = document.createElement('div');
+      p.textContent = text;
+      p.style.whiteSpace = 'pre-wrap';
+      div.appendChild(p);
+
+      if (Array.isArray(actions) && actions.length > 0) {
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap gap-1.5 mt-2';
+        actions.forEach(act => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-full text-[10px] font-medium bg-sky-500/15 border border-sky-400/35 text-sky-200 hover:bg-sky-500/30 transition';
+          btn.textContent = act.label;
+          btn.addEventListener('click', () => {
+            if (typeof act.onClick === 'function') act.onClick();
+          });
+          row.appendChild(btn);
+        });
+        div.appendChild(row);
+      }
+
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderQuickChips() {
+      const el = document.getElementById('quickChips');
+      el.innerHTML = '';
+      I18N[state.lang].chips.forEach(label => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-3 py-1 rounded-full text-[11px] bg-white/5 border border-sky-400/25 text-slate-200 hover:bg-sky-500/20 hover:border-sky-400/55 transition';
+        b.textContent = label;
+        b.addEventListener('click', () => handleUserQuery(label));
+        el.appendChild(b);
+      });
+    }
+
+    function searchArmoryTools(raw) {
+      const q = raw.toLowerCase();
+      const keywords = q
+        .replace(/[^\w\s\u1000-\u109F+.-]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length > 1 && !['free', 'open', 'source', 'tool', 'tools', 'find', 'search', 'best', 'for', 'the', 'show', 'me', 'ရှာပေး', 'ရှာမည်', 'ရှာ', 'အခမဲ့', 'ကိရိယာ'].includes(w));
+
+      if (keywords.length === 0) {
+        return { term: '', hits: ARMORY_TOOLS.filter(t => t.category !== 'benchmark').slice(0, 4) };
+      }
+      const synonymMap = {
+        tts: ['tts', 'voice', 'audio', 'speech', 'chatterbox', 'voic', 'အသံ'],
+        voice: ['tts', 'voice', 'audio', 'speech', 'chatterbox', 'voic', 'အသံ'],
+        caption: ['whisper', 'ffmpeg', 'subtitle', 'caption', 'စာတန်း'],
+        subtitle: ['whisper', 'ffmpeg', 'subtitle', 'caption', 'စာတန်း'],
+        '3d': ['blender', 'natron', '3d', 'vfx'],
+        vfx: ['blender', 'natron', 'vfx', 'compositing'],
+        edit: ['kdenlive', 'shotcut', 'olive', 'openshot', 'nle', 'တည်းဖြတ်'],
+        ai: ['comfyui', 'moneyprinter', 'wan', 'ltx', 'pixelle', 'shortgpt', 'ai']
+      };
+      const expanded = new Set(keywords);
+      keywords.forEach(k => {
+        if (synonymMap[k]) synonymMap[k].forEach(s => expanded.add(s));
+      });
+
+      const hits = ARMORY_TOOLS.filter(t => {
+        const hay = `${t.name} ${t.category} ${t.desc} ${t.os} ${t.license}`.toLowerCase();
+        for (const tok of expanded) {
+          if (hay.includes(tok)) return true;
+        }
+        return false;
+      });
+      return { term: keywords[0] || '', hits };
+    }
+
+    function applyBriefFromChat(raw, lang) {
+      const q = raw.toLowerCase();
+      const matchedPlatforms = [];
+      if (q.includes('tiktok')) matchedPlatforms.push('tiktok');
+      if (q.includes('reel') || q.includes('instagram') || q.includes('ig')) matchedPlatforms.push('ig_reels');
+      if (q.includes('short') || q.includes('yt')) matchedPlatforms.push('yt_shorts');
+      if (q.includes('youtube') && !q.includes('short')) matchedPlatforms.push('yt_long');
+      if (q.includes('facebook') || q.includes('fb')) matchedPlatforms.push('fb_reels');
+      if (q.includes('linkedin')) matchedPlatforms.push('linkedin');
+      if (q.includes('twitter') || /\bx\b/.test(q)) matchedPlatforms.push('x');
+      if (q.includes('pinterest') || q.includes('thread')) matchedPlatforms.push('pinterest');
+
+      const durMatch = raw.match(/(\d+\s*(?:s|sec|secs|second|seconds|m|min|mins|minute|minutes|စက္ကန့်|မိနစ်))/i);
+      const duration = durMatch ? durMatch[1].trim() : (state.project.duration || '60s');
+      const cleanedTitle = raw
+        .replace(/(?:make|create|build|start|launch|edit|a|an|for|video|about|tiktok|reels?|shorts?|youtube|လုပ်ပေး|ဖန်တီးပေး|ဗီဒီယို|အတွက်|တည်းဖြတ်ပေး|လုပ်မည်)/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      state.project.title = cleanedTitle.length >= 4 ? cleanedTitle.slice(0, 64) : (lang === 'my' ? 'AI Creator Showcase Video' : 'AI Creator Showcase Video');
+      state.project.duration = duration;
+      state.project.platforms = matchedPlatforms.length > 0 ? Array.from(new Set(matchedPlatforms)) : ['tiktok', 'ig_reels', 'yt_shorts'];
+      state.project.style = q.includes('cinematic') ? 'Cinematic' : (q.includes('tutorial') ? 'Step-by-Step Tutorial' : 'Kinetic Retention');
+      state.project.currentStage = 1;
+      saveState();
+
+      const titleEl = document.getElementById('brief-title');
+      const durEl = document.getElementById('brief-duration');
+      if (titleEl) titleEl.value = state.project.title;
+      if (durEl) durEl.value = state.project.duration;
+      renderPlatformSelector();
+      renderBriefBanner();
+      renderWorkflow();
+      updateTelemetry();
+    }
+
+    function runFullWorkflowAuto(lang) {
+      if (isAutoRunning) {
+        appendMessage('bot', lang === 'my'
+          ? '[Manager] Workflow ကို လက်ရှိမှာ အဆင့်ဆင့် အလိုအလျောက် လုပ်ဆောင်နေပါပြီ။'
+          : '[Manager] Autonomous 7-stage execution is already running.');
+        return;
+      }
+      isAutoRunning = true;
+      clearTimeout(autoRunTimer);
+
+      if (!state.project.title) {
+        state.project.title = lang === 'my' ? 'LYNIX AI Social Video Mission' : 'LYNIX AI Social Video Mission';
+        state.project.duration = state.project.duration || '60s';
+        if (!Array.isArray(state.project.platforms) || state.project.platforms.length === 0) {
+          state.project.platforms = ['tiktok', 'ig_reels', 'yt_shorts'];
+        }
+        renderBriefBanner();
+      }
+
+      switchTab('workflow');
+      setAgentState('thinking');
+      let stepIdx = 0;
+
+      const startMsg = lang === 'my'
+        ? `[Manager] "${state.project.title}" အတွက် အဆင့် ၇ ဆင့် Workflow အကုန်လုံးကို စတင်အကောင်အထည်ဖော်နေပါပြီ...`
+        : `[Manager] Starting autonomous 7-stage execution for "${state.project.title}"...`;
+      appendMessage('bot', startMsg);
+
+      const stepNext = () => {
+        if (stepIdx >= WORKFLOW_STAGES.length) {
+          isAutoRunning = false;
+          setAgentState('speaking');
+          state.qaScores = { hook: 9, clarity: 9, voice: 9, pacing: 9, rights: 10, disclosure: 10 };
+          saveState();
+          renderWorkflow();
+          renderQA();
+          updateTelemetry();
+          playSfx('success');
+
+          const doneMsg = lang === 'my'
+            ? '[QA Guardian] အဆင့် ၇ ဆင့်စလုံး (100%) ပြီးစီးပါပြီ။ Status: PENDING_HUMAN_APPROVAL — FFmpeg 8.0 / Whisper.cpp command နဲ့ QA rubric အဆင်သင့်ဖြစ်ပါပြီ။'
+            : '[QA Guardian] All 7 stages complete (100%). Status: PENDING_HUMAN_APPROVAL — your FFmpeg 8.0 / Whisper.cpp command and QA rubric are ready.';
+          appendMessage('bot', doneMsg, [
+            { label: lang === 'my' ? 'Spec Lab / FFmpeg ကြည့်ရန်' : 'Open Spec Lab', onClick: () => { switchTab('specs'); closeLynix(); } },
+            { label: lang === 'my' ? 'QA & Export သွားရန်' : 'Open QA & Export', onClick: () => { switchTab('qa'); closeLynix(); } }
+          ]);
+          finishSpeakingAndResume(doneMsg, lang);
+          return;
+        }
+
+        const st = WORKFLOW_STAGES[stepIdx];
+        state.project.currentStage = st.num;
+        st.tasks.forEach(t => { state.checkedTasks[t.id] = true; });
+        saveState();
+        renderWorkflow();
+        renderBriefBanner();
+        updateTelemetry();
+        playSfx('click');
+
+        appendMessage('bot', lang === 'my'
+          ? `${st.agent} အဆင့် ${st.code}: ${st.title} — ပြီးစီး (${st.tasks.length} tasks ✓)`
+          : `${st.agent} Stage ${st.code}: ${st.title} — completed (${st.tasks.length} tasks ✓)`);
+
+        stepIdx += 1;
+        autoRunTimer = setTimeout(stepNext, 680);
+      };
+
+      autoRunTimer = setTimeout(stepNext, 380);
+    }
+
+    function buildSystemContext(lang) {
+      const { completedStages, percent } = getOverallProgress();
+      const title = state.project.title || 'None';
+      return [
+        'You are LYNIX AI, a brilliant, warm, conversational personal AI assistant (like Gemini) with deep expertise in world-class video creation, creative editing, coding, research, and everyday help.',
+        `Respond naturally in ${lang === 'my' ? 'fluent, natural Burmese (Myanmar)' : 'clear, warm, natural English'}.`,
+        'Answer ANY question the user asks completely and directly — do NOT restrict yourself to video workflows or force robotic role prefixes on normal conversation.',
+        `Optional studio context (use only if relevant): active video project="${title}", progress=${completedStages}/7 (${percent}%).`,
+        'Only if the user explicitly asks to run the 7-step video workflow, append [ACTION:RUN_WORKFLOW]. Only if they ask to search the in-app free OSS tools armory, append [ACTION:SEARCH_ARMORY:<keyword>].'
+      ].join('\n');
+    }
+
+    async function callLiveAiBrain(raw, lang, priorHistory) {
+      if (aiConfig.provider === 'builtin' || !aiConfig.apiKey) return null;
+      const sys = buildSystemContext(lang);
+      const key = aiConfig.apiKey.trim();
+
+      if (aiConfig.provider === 'gemini') {
+        const candidates = [];
+        if (aiConfig.model && aiConfig.model.trim()) candidates.push(aiConfig.model.trim());
+        ['gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'].forEach(m => {
+          if (!candidates.includes(m)) candidates.push(m);
+        });
+
+        const contents = (priorHistory || []).slice(-10).map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+        contents.push({ role: 'user', parts: [{ text: raw }] });
+
+        let lastErr = '';
+        for (const model of candidates) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': key
+            },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: sys }] },
+              contents,
+              generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            const out = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+              ? data.candidates[0].content.parts.map(p => p.text || '').join('').trim()
+              : '';
+            if (out) return out;
+            lastErr = `Empty response (${model})`;
+            continue;
+          }
+          let errBody = '';
+          try {
+            const ej = await resp.json();
+            errBody = (ej && ej.error && ej.error.message) ? ej.error.message : '';
+          } catch (_) {}
+          lastErr = `HTTP ${resp.status} (${model})${errBody ? ': ' + errBody : ''}`;
+          // Only try next model on 404 (model not found) or 400 model issue; fail immediately on 401/403
+          if (resp.status === 401 || resp.status === 403) break;
+        }
+        throw new Error(lastErr || 'Gemini API call failed');
+      }
+
+      if (aiConfig.provider === 'hf') {
+        const model = (aiConfig.model || 'meta-llama/Llama-3.3-70B-Instruct:fastest').trim();
+        const messages = [{ role: 'system', content: sys }]
+          .concat((priorHistory || []).slice(-10).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })))
+          .concat([{ role: 'user', content: raw }]);
+        const resp = await fetch('https://router.huggingface.co/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${key}`
+          },
+          body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 1024 })
+        });
+        if (!resp.ok) {
+          let errBody = '';
+          try {
+            const ej = await resp.json();
+            errBody = (ej && ej.error && (ej.error.message || ej.error)) ? String(ej.error.message || ej.error) : '';
+          } catch (_) {}
+          throw new Error(`HF Router HTTP ${resp.status}${errBody ? ': ' + errBody : ''}`);
+        }
+        const data = await resp.json();
+        const out = data && data.choices && data.choices[0] && data.choices[0].message ? (data.choices[0].message.content || '').trim() : '';
+        if (!out) throw new Error('Empty response from HF Router');
+        return out;
+      }
+      return null;
+    }
+
+    function generateLynixReply(raw, lang) {
+      const q = raw.toLowerCase();
+      const { completedStages, percent } = getOverallProgress();
+      const st = WORKFLOW_STAGES.find(s => s.num === state.project.currentStage) || WORKFLOW_STAGES[0];
+      const title = state.project.title || (lang === 'my' ? 'ပရောဂျက် မသတ်မှတ်ရသေးပါ' : 'no active project yet');
+
+      // Run full workflow
+      if (q.includes('run full') || q.includes('run workflow') || q.includes('auto run') || q.includes('all steps') || q.includes('step by step') || q.includes('အကုန်') || q.includes('အဆင့်ဆင့်') || q.includes('တစ်ခါတည်း')) {
+        return { action: 'run_workflow', text: '' };
+      }
+
+      // Casual greetings & conversational rapport
+      if (/^(hi|hello|hey|yo|မင်္ဂလာပါ|နေကောင်းလား|ဟေ့|ဟိုင်း)/.test(q.trim())) {
+        return {
+          text: lang === 'my'
+            ? '[Manager] မင်္ဂလာပါ! နေကောင်းပါတယ်ဗျာ။ ဒီနေ့ ဘယ်လို ဗီဒီယို ဖန်တီးချင်လဲ? စိတ်ကူး၊ script၊ editing style၊ ဒါမှမဟုတ် အခမဲ့ open-source tool တွေအကြောင်း တိုက်ရိုက်မေးနိုင်ပါတယ်။'
+            : '[Manager] Hey! Great to talk with you. What video or creative project are we building today? Ask me about scripts, hooks, free open-source tools, or say "Run Full Workflow" to jump straight in.'
+        };
+      }
+
+      // Script writing request
+      if (q.includes('script') || q.includes('စာသား') || q.includes('ဇာတ်ညွှန်း') || q.includes('ရေးပေး')) {
+        const topic = state.project.title || (lang === 'my' ? 'အခမဲ့ AI Video Tools' : 'Free AI Video Tools');
+        return {
+          text: lang === 'my'
+            ? `[Writer] "${topic}" အတွက် 30 စက္ကန့် Script နမူနာ:\n0–3s [Hook]: "ပိုက်ဆံပေးပြီး edit လုပ်စရာမလိုတော့ဘူး — ဒီအခမဲ့ open-source ၃ ခုနဲ့ လုံလောက်ပါပြီ။"\n3–15s [Value]: Kdenlive နဲ့ cut လုပ်၊ FFmpeg 8.0 + Whisper.cpp နဲ့ စာတန်းထိုး၊ Chatterbox TTS နဲ့ အသံထည့်ပါ။\n15–25s [Proof]: 9:16 1080×1920 watermark မပါဘဲ တိုက်ရိုက် export ထုတ်နိုင်ပါတယ်။\n25–30s [CTA]: "ဒီ workflow လိုချင်ရင် comment မှာ LYNIX လို့ ရေးခဲ့ပါ။"`
+            : `[Writer] 30s script draft for "${topic}":\n0–3s [HOOK]: "Stop paying monthly for video editors — this zero-watermark open-source stack does it free."\n3–15s [VALUE]: Cut in Kdenlive, auto-caption with FFmpeg 8.0 + Whisper.cpp, and generate crisp voiceover with Chatterbox.\n15–25s [PROOF]: Export clean 9:16 1080×1920 masters ready for TikTok, Reels, and Shorts.\n25–30s [CTA]: "Save this workflow and test Stage 01 right now."`,
+          actions: [
+            { label: lang === 'my' ? 'Workflow ထဲ ထည့် Run မည်' : 'Run All 7 Stages', onClick: () => runFullWorkflowAuto(lang) }
+          ]
+        };
+      }
+
+      // Create / initialize video project from chat
+      if ((q.includes('create') || q.includes('make') || q.includes('build') || q.includes('start') || q.includes('လုပ်ပေး') || q.includes('ဖန်တီး') || q.includes('လုပ်မည်')) &&
+          (q.includes('video') || q.includes('tiktok') || q.includes('reel') || q.includes('short') || q.includes('youtube') || q.includes('ဗီဒီယို'))) {
+        applyBriefFromChat(raw, lang);
+        return {
+          text: lang === 'my'
+            ? `[Manager] ဗီဒီယို mission "${state.project.title}" (${state.project.duration}) ကို သတ်မှတ်ပြီးပါပြီ။ အဆင့် ၇ ဆင့် Workflow ကို တိုက်ရိုက်စတင်ပေးမလား?`
+            : `[Manager] Mission initialized: "${state.project.title}" (${state.project.duration}) for ${state.project.platforms.join(', ')}. Ready to run all 7 workflow stages automatically?`,
+          actions: [
+            { label: lang === 'my' ? 'Workflow အကုန် Run မည်' : 'Run All 7 Stages', onClick: () => runFullWorkflowAuto(lang) },
+            { label: lang === 'my' ? 'Workflow ကြည့်ရန်' : 'View Workflow', onClick: () => { switchTab('workflow'); closeLynix(); } }
+          ]
+        };
+      }
+
+      // Search open-source tools
+      if (q.includes('search') || q.includes('find') || q.includes('tool') || q.includes('oss') || q.includes('open source') || q.includes('tts') || q.includes('voice') || q.includes('caption') || q.includes('subtitle') || q.includes('ရှာ') || q.includes('အခမဲ့') || q.includes('ကိရိယာ')) {
+        const { term, hits } = searchArmoryTools(raw);
+        const searchEl = document.getElementById('armory-search');
+        if (searchEl) {
+          searchEl.value = term;
+          state.armorySearch = term;
+          state.armoryFilter = 'all';
+          renderArmory();
+        }
+        if (hits.length > 0) {
+          const topList = hits.slice(0, 3).map(t => `${t.name} (${t.license})`).join(' · ');
+          return {
+            text: lang === 'my'
+              ? `[Producer] Free OSS Armory ထဲက ${hits.length} ခု တွေ့ရှိပါတယ်: ${topList}။ အသေးစိတ်ကို Armory tab မှာ ကြည့်နိုင်ပါတယ်။`
+              : `[Producer] Found ${hits.length} grounded open-source match${hits.length === 1 ? '' : 'es'}: ${topList}. I filtered the Free OSS Armory tab for you.`,
+            actions: [
+              { label: lang === 'my' ? 'Armory ဖွင့်ကြည့်ရန်' : 'Open Filtered Armory', onClick: () => { switchTab('armory'); closeLynix(); } }
+            ]
+          };
+        }
+      }
+
+      // Color / audio / pacing / editing craft
+      if (q.includes('color') || q.includes('grade') || q.includes('lut') || q.includes('music') || q.includes('audio') || q.includes('sfx') || q.includes('အသံ') || q.includes('အရောင်') || q.includes('တီးဖြတ်')) {
+        return {
+          text: lang === 'my'
+            ? '[Producer] Professional edit လျှို့ဝှက်ချက်: Dialogue ကို -14 LUFS ဝန်းကျင် ထားပြီး music ကို -26 to -30 LUFS ချထားပါ။ J-cut/L-cut နဲ့ အကူးအပြောင်းလုပ်ပြီး အသံဆိတ်ငြိမ်နေတဲ့ dead air တွေကို 0.15s ထက် မကျော်အောင် ဖြတ်ထားပါ။'
+            : '[Producer] Clean pro mix rule: keep voiceover around -14 LUFS with music ducked to -26 to -30 LUFS, cut dead air above 0.15s, and pair every visual cut with a subtle J-cut or whoosh SFX.'
+        };
+      }
+
+      // Platform specs / FFmpeg
+      if (q.includes('tiktok') || q.includes('spec') || q.includes('reels') || q.includes('short') || q.includes('ffmpeg') || q.includes('safe zone') || q.includes('9:16')) {
+        return {
+          text: lang === 'my'
+            ? '[Producer] TikTok / Reels / Shorts (2026): 9:16 (1080×1920), 30–60 fps, 15–20 Mbps H.264 MP4 + AAC-LC။ Safe zone အနေနဲ့ ညာဘက် 120px နဲ့ အောက်ဘက် 280–320px လွတ်ထားပါ။'
+            : '[Producer] Universal 2026 vertical master: 9:16 (1080×1920), 30–60 fps, 15–20 Mbps H.264 MP4 + AAC-LC. Keep 120px right edge and 280–320px bottom clear for UI overlays.',
+          actions: [
+            { label: lang === 'my' ? 'Spec Lab & FFmpeg ဖွင့်ရန်' : 'Open Spec Lab & FFmpeg', onClick: () => { switchTab('specs'); closeLynix(); } }
+          ]
+        };
+      }
+
+      // Hook & retention advice
+      if (q.includes('hook') || q.includes('tip') || q.includes('retention') || q.includes('idea') || q.includes('အကြံ') || q.includes('စိတ်ကူး')) {
+        return {
+          text: lang === 'my'
+            ? '[Researcher] ပထမ 0–3 စက္ကန့်တွင် (1) လှုပ်ရှားမှု (2) သိချင်စိတ်ဆွဲဆောင်သော စကားလုံး (3) ထင်ရှားသော စာသား ၃ ခုပေါင်းထည့်ပါ။ 2–4 စက္ကန့်တိုင်း zoom/b-roll pattern interrupt ထည့်ပါ။'
+            : '[Researcher] Stack 3 triggers in the first 1.5s: visual motion + spoken tension + bold text overlay. Use a J-cut audio lead, cut dead air, and add pattern interrupts every 2–4 seconds.'
+        };
+      }
+
+      // Active workflow status
+      if (q.includes('workflow') || q.includes('active') || q.includes('stage') || q.includes('လက်ရှိ') || q.includes('အဆင့်')) {
+        return {
+          text: lang === 'my'
+            ? `[Manager] လက်ရှိ ပရောဂျက်: "${title}" — ${completedStages}/7 အဆင့် (${percent}%) ပြီးစီးထားပြီး Stage ${st.code} (${st.title}) တွင် ရှိနေပါသည်။`
+            : `[Manager] Active mission: "${title}". You're at ${completedStages}/7 stages (${percent}%) — currently on Stage ${st.code}: ${st.title} (${st.agent}).`,
+          actions: [
+            { label: lang === 'my' ? 'အဆင့် ၇ ဆင့်လုံး Run မည်' : 'Run All 7 Stages', onClick: () => runFullWorkflowAuto(lang) }
+          ]
+        };
+      }
+
+      // About LYNIX AI
+      if (q.includes('lynix') || q.includes('lennis') || q.includes('about') || q.includes('who') || q.includes('အကြောင်း') || q.includes('ဘယ်သူ')) {
+        return {
+          text: lang === 'my'
+            ? '[Manager] ကျွန်ုပ်က LYNIX AI ပါ — 3D Voice-to-Voice AI Agent နဲ့ World Video Creator Studio ကို ပေါင်းစပ်ထားပါတယ်။ အပေါ်က ⚙️ ခလုတ်မှာ Gemini / Hugging Face API key ထည့်ပြီး ဘာမဆို တိုက်ရိုက်စကားပြော မေးနိုင်ပါတယ်!'
+            : '[Manager] I\'m LYNIX AI — your 3D Voice-to-Voice Video Creator & Service Agent. Click the ⚙️ icon above to connect your own Gemini or Hugging Face key for open-ended live conversation on any topic!'
+        };
+      }
+
+      // Honest helpful fallback inviting Live AI Brain for open-ended queries
+      return {
+        text: lang === 'my'
+          ? `[Manager] "${raw}" ကို နားလည်ပါတယ်။ အခု Built-in mode မို့ Workflow၊ Script၊ Free Tools၊ Specs နဲ့ Editing tips တွေကို ချက်ချင်းဖြေပေးနိုင်ပါတယ်။ ဘာမဆို လွတ်လွတ်လပ်လပ် တိုက်ရိုက်စကားပြောမေးချင်ရင် အပေါ်က ⚙️ ခလုတ်မှာ Gemini / HF API Key ထည့်လိုက်ရုံပါပဲ!`
+          : `[Manager] I heard "${raw}". In Built-in mode I handle scripts, hooks, free OSS tool search, platform specs, and running all 7 workflow stages. For open-ended live conversation on any topic, click the ⚙️ gear icon above and add a Gemini or Hugging Face API key!`,
+        actions: [
+          { label: lang === 'my' ? '⚙️ Live AI Brain ချိတ်မည်' : '⚙️ Connect Live AI Brain', onClick: () => { const p = document.getElementById('brainSettingsPanel'); if (p) p.classList.remove('hidden'); } },
+          { label: lang === 'my' ? 'Workflow အကုန် လုပ်မည်' : 'Run Full Workflow', onClick: () => runFullWorkflowAuto(lang) }
+        ]
+      };
+    }
+
+    function finishSpeakingAndResume(text, lang) {
+      speakText(text, lang, () => {
+        if (state.agentState === 'speaking') setAgentState('idle');
+        if (liveVoiceMode && isOverlayOpen && recognition && !isRecording) {
+          setTimeout(() => {
+            if (liveVoiceMode && isOverlayOpen && !isRecording) {
+              try {
+                recognition.lang = state.lang === 'my' ? 'my-MM' : 'en-US';
+                recognition.start();
+              } catch (_) {}
+            }
+          }, 280);
+        }
+      });
+    }
+
+    async function handleUserQuery(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      const lang = detectLang(clean);
+      const priorHistory = chatHistory.slice();
+      appendMessage('user', clean);
+      chatHistory.push({ role: 'user', text: clean });
+      document.getElementById('agentInput').value = '';
+      clearTimeout(thinkingTimer); clearTimeout(speakingTimer);
+      setAgentState('thinking');
+      playSfx('click');
+
+      // Stop mic briefly while AI thinks & speaks so it doesn't hear itself
+      if (recognition && isRecording) { try { recognition.stop(); } catch (_) {} }
+
+      // Try Live HTTPS AI Brain if configured
+      if (aiConfig.provider !== 'builtin' && aiConfig.apiKey) {
+        try {
+          const liveReply = await callLiveAiBrain(clean, lang, priorHistory);
+          if (liveReply) {
+            let replyText = liveReply;
+            const actions = [];
+            if (replyText.includes('[ACTION:RUN_WORKFLOW]')) {
+              replyText = replyText.replace('[ACTION:RUN_WORKFLOW]', '').trim();
+              if (replyText) {
+                setAgentState('speaking');
+                appendMessage('bot', replyText);
+                chatHistory.push({ role: 'bot', text: replyText });
+              }
+              runFullWorkflowAuto(lang);
+              return;
+            }
+            const armoryMatch = replyText.match(/\[ACTION:SEARCH_ARMORY:([^\]]+)\]/);
+            if (armoryMatch) {
+              const kw = armoryMatch[1].trim();
+              replyText = replyText.replace(armoryMatch[0], '').trim();
+              const searchEl = document.getElementById('armory-search');
+              if (searchEl) { searchEl.value = kw; state.armorySearch = kw; state.armoryFilter = 'all'; renderArmory(); }
+              actions.push({ label: lang === 'my' ? 'Armory ဖွင့်ကြည့်ရန်' : 'Open Filtered Armory', onClick: () => { switchTab('armory'); closeLynix(); } });
+            }
+            setAgentState('speaking');
+            appendMessage('bot', replyText, actions);
+            chatHistory.push({ role: 'bot', text: replyText });
+            playSfx('success');
+            finishSpeakingAndResume(replyText, lang);
+            return;
+          }
+        } catch (err) {
+          const errText = lang === 'my'
+            ? `⚠️ API ချိတ်ဆက်မှု အဆင်မပြေပါ (${err.message})။ ⚙️ ထဲက key နှင့် provider ကို ပြန်စစ်ပေးပါ။`
+            : `⚠️ Live AI connection error (${err.message}). Please check your key & provider in ⚙️ Settings.`;
+          appendMessage('bot', errText);
+          showToast('Live AI connection error');
+          setAgentState('idle');
+          return;
+        }
+      }
+
+      // Built-in instant assistant
+      thinkingTimer = setTimeout(() => {
+        const res = generateLynixReply(clean, lang);
+        if (res.action === 'run_workflow') {
+          runFullWorkflowAuto(lang);
+          return;
+        }
+        setAgentState('speaking');
+        appendMessage('bot', res.text, res.actions);
+        chatHistory.push({ role: 'bot', text: res.text });
+        playSfx('success');
+        finishSpeakingAndResume(res.text, lang);
+      }, 360);
+    }
+
+    function summonLynix() {
+      isOverlayOpen = true;
+      document.getElementById('agentOverlay').classList.add('open');
+      syncBrainUI();
+      updateTtsButton();
+      updateLiveVoiceUI();
+      const msgBox = document.getElementById('agentMessages');
+      const chipsBox = document.getElementById('quickChips');
+      if (msgBox && msgBox.children.length === 0) {
+        msgBox.classList.add('hidden');
+      }
+      if (chipsBox) chipsBox.classList.add('hidden');
+      setAgentState('listening');
+      playSfx('click');
+      setTimeout(() => {
+        if (state.agentState === 'listening') setAgentState('idle');
+        const inp = document.getElementById('agentInput');
+        if (inp) inp.focus();
+      }, 550);
+    }
+
+    function closeLynix() {
+      isOverlayOpen = false;
+      liveVoiceMode = false;
+      updateLiveVoiceUI();
+      document.getElementById('agentOverlay').classList.remove('open');
+      setAgentState('idle');
+      if (recognition && isRecording) { try { recognition.stop(); } catch (_) {} }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    }
+
+    window.summonLynix = summonLynix;
+
+    // =========================================================================
+    // 9. VOICE-TO-VOICE RECOGNITION (Browser Speech API + Interim Transcript)
+    // =========================================================================
+    const micBtn = document.getElementById('micBtn');
+    const interimBar = document.getElementById('liveInterimBar');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRec) {
+      recognition = new SpeechRec();
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('icon-btn-active');
+        setAgentState('listening');
+        if (interimBar) {
+          interimBar.textContent = state.lang === 'my' ? '🎙 နားထောင်နေပါသည်... စကားပြောပါ' : '🎙 Listening... speak now';
+          interimBar.classList.remove('hidden');
+        }
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove('icon-btn-active');
+        if (interimBar) interimBar.classList.add('hidden');
+        if (state.agentState === 'listening') setAgentState('idle');
+      };
+
+      recognition.onresult = (e) => {
+        let interim = '';
+        let finalStr = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const piece = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalStr += piece;
+          else interim += piece;
+        }
+        if (interim && interimBar) {
+          interimBar.textContent = `🎙 ${interim}`;
+          interimBar.classList.remove('hidden');
+        }
+        if (finalStr.trim()) {
+          if (interimBar) interimBar.classList.add('hidden');
+          handleUserQuery(finalStr.trim());
+        }
+      };
+
+      recognition.onerror = (e) => {
+        isRecording = false;
+        micBtn.classList.remove('icon-btn-active');
+        if (interimBar) interimBar.classList.add('hidden');
+        setAgentState('idle');
+        if (e && e.error === 'not-allowed') {
+          liveVoiceMode = false;
+          updateLiveVoiceUI();
+          showToast(state.lang === 'my' ? 'မိုက်ခရိုဖုန်း ခွင့်ပြုချက် (Microphone permission) ပေးပါ' : 'Microphone permission denied — allow mic access to talk.');
+        }
+      };
+    }
+
+    function toggleLiveVoiceMode() {
+      if (!SpeechRec) {
+        showToast(I18N[state.lang].micUnsupported);
+        return;
+      }
+      liveVoiceMode = !liveVoiceMode;
+      if (liveVoiceMode) {
+        ttsEnabled = true;
+        updateTtsButton();
+        updateLiveVoiceUI();
+        if (!isRecording) {
+          try {
+            recognition.lang = state.lang === 'my' ? 'my-MM' : 'en-US';
+            recognition.start();
+          } catch (_) {}
+        }
+        showToast(state.lang === 'my' ? 'Live Voice-to-Voice ဖွင့်ပြီးပါပြီ — တိုက်ရိုက်စကားပြောပါ' : 'Live Voice-to-Voice active — speak freely!');
+      } else {
+        updateLiveVoiceUI();
+        if (recognition && isRecording) { try { recognition.stop(); } catch (_) {} }
+        if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+        showToast(state.lang === 'my' ? 'Live Voice ပိတ်လိုက်ပါပြီ' : 'Live Voice stopped');
+      }
+    }
+
+    // =========================================================================
+    // 10. INIT & EVENT BINDINGS
+    // =========================================================================
+    function startClock() {
+      const tick = () => {
+        document.getElementById('hud-clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      };
+      tick(); setInterval(tick, 1000);
+    }
+
+    const navOrb = new LynixOrbRenderer(document.getElementById('navOrbCanvas'), { rows: 14, cols: 22, dotSize: 1.5 });
+    const launcherOrb = new LynixOrbRenderer(document.getElementById('launcherOrbCanvas'), { rows: 16, cols: 24, dotSize: 1.6 });
+    const heroOrb = new LynixOrbRenderer(document.getElementById('heroOrbCanvas'), { rows: 42, cols: 64, dotSize: 2.25, interactive: true });
+    const agentOrb = new LynixOrbRenderer(document.getElementById('agentOrbCanvas'), { rows: 36, cols: 54, dotSize: 1.9, interactive: true });
+
+    let lastTs = performance.now();
+    function animate(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      navOrb.render(dt, isOverlayOpen ? state.agentState : 'idle');
+      launcherOrb.render(dt, isOverlayOpen ? state.agentState : 'idle');
+      heroOrb.render(dt, state.agentState);
+      if (isOverlayOpen) agentOrb.render(dt, state.agentState);
+      requestAnimationFrame(animate);
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('langEn').addEventListener('click', () => { playSfx('click'); applyLanguage('en'); });
+      document.getElementById('langMy').addEventListener('click', () => { playSfx('click'); applyLanguage('my'); });
+
+      ['navBrandBtn', 'navSummonBtn', 'heroSummonBtn', 'floatingLauncher'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', summonLynix);
+      });
+      document.getElementById('closeOverlayBtn').addEventListener('click', closeLynix);
+      const liveBtn = document.getElementById('liveVoiceBtn');
+      if (liveBtn) liveBtn.addEventListener('click', toggleLiveVoiceMode);
+
+      const brainBtn = document.getElementById('brainSettingsBtn');
+      const brainPanel = document.getElementById('brainSettingsPanel');
+      if (brainBtn && brainPanel) {
+        brainBtn.addEventListener('click', () => {
+          brainPanel.classList.toggle('hidden');
+          syncBrainUI();
+          playSfx('click');
+        });
+      }
+
+      const saveBrainBtn = document.getElementById('saveBrainBtn');
+      if (saveBrainBtn) {
+        saveBrainBtn.addEventListener('click', () => {
+          aiConfig = {
+            provider: (document.getElementById('aiProviderSelect').value || 'builtin'),
+            apiKey: (document.getElementById('aiApiKeyInput').value || '').trim(),
+            model: (document.getElementById('aiModelInput').value || '').trim()
+          };
+          saveAiConfig(aiConfig);
+          syncBrainUI();
+          if (brainPanel) brainPanel.classList.add('hidden');
+          playSfx('success');
+          showToast(aiConfig.provider === 'builtin' || !aiConfig.apiKey
+            ? 'Built-in assistant active'
+            : `Live ${aiConfig.provider === 'gemini' ? 'Gemini' : 'Hugging Face'} Brain connected!`);
+        });
+      }
+
+      const ttsBtn = document.getElementById('ttsToggleBtn');
+      if (ttsBtn) {
+        ttsBtn.addEventListener('click', () => {
+          ttsEnabled = !ttsEnabled;
+          if (!ttsEnabled && 'speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+          updateTtsButton();
+          playSfx('click');
+          showToast(ttsEnabled ? (state.lang === 'my' ? 'အသံဖြင့် ပြန်ပြောစနစ် ဖွင့်ထားသည်' : 'Spoken voice replies enabled') : (state.lang === 'my' ? 'အသံဖြင့် ပြန်ပြောစနစ် ပိတ်ထားသည်' : 'Spoken voice replies muted'));
+        });
+      }
+      document.getElementById('agentOverlay').addEventListener('click', (e) => { if (e.target.id === 'agentOverlay') closeLynix(); });
+
+      document.querySelectorAll('.state-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          clearTimeout(thinkingTimer); clearTimeout(speakingTimer);
+          playSfx('click'); setAgentState(btn.dataset.state);
+        });
+      });
+
+      document.getElementById('agentForm').addEventListener('submit', (e) => {
+        e.preventDefault(); handleUserQuery(document.getElementById('agentInput').value);
+      });
+
+      micBtn.addEventListener('click', () => {
+        if (!recognition) { showToast(I18N[state.lang].micUnsupported, 'amber'); return; }
+        recognition.lang = state.lang === 'my' ? 'my-MM' : 'en-US';
+        if (isRecording) { try { recognition.stop(); } catch (_) {} }
+        else { try { recognition.lang = state.lang === 'my' ? 'my-MM' : 'en-US'; recognition.start(); } catch (_) {} }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          isOverlayOpen ? closeLynix() : summonLynix();
+        } else if (e.key === 'Escape') {
+          if (isOverlayOpen) closeLynix();
+          const pm = document.getElementById('prompt-modal');
+          if (!pm.classList.contains('hidden')) { pm.classList.add('hidden'); pm.classList.remove('flex'); }
+        }
+      });
+
+      document.getElementById('audio-toggle-btn').addEventListener('click', () => {
+        state.audioEnabled = !state.audioEnabled; saveState();
+        document.getElementById('audio-icon').setAttribute('data-lucide', state.audioEnabled ? 'volume-2' : 'volume-x');
+        if (window.lucide) lucide.createIcons();
+        if (state.audioEnabled) playSfx('success');
+        showToast(state.audioEnabled ? 'HUD Sound Effects enabled' : 'HUD Sound Effects muted', 'sky');
+      });
+
+      document.getElementById('master-prompt-text').textContent = MASTER_SYSTEM_PROMPT;
+      document.getElementById('open-prompt-btn').addEventListener('click', () => {
+        playSfx('click');
+        const pm = document.getElementById('prompt-modal');
+        pm.classList.remove('hidden'); pm.classList.add('flex');
+      });
+      document.getElementById('close-prompt-btn').addEventListener('click', () => {
+        const pm = document.getElementById('prompt-modal');
+        pm.classList.add('hidden'); pm.classList.remove('flex');
+      });
+      document.getElementById('prompt-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'prompt-modal') { e.target.classList.add('hidden'); e.target.classList.remove('flex'); }
+      });
+      document.getElementById('copy-modal-prompt-btn').addEventListener('click', () => copyText(MASTER_SYSTEM_PROMPT, 'LYNIX AI System Prompt copied'));
+      document.getElementById('copy-agent-prompt-inline').addEventListener('click', () => copyText(MASTER_SYSTEM_PROMPT, 'LYNIX AI System Prompt copied'));
+
+      document.getElementById('launch-sequence-btn').addEventListener('click', () => {
+        const title = document.getElementById('brief-title').value.trim();
+        if (!title) { showToast('Enter a video topic first — or click "Load Sample Project".', 'amber'); document.getElementById('brief-title').focus(); return; }
+        state.project = {
+          title, style: document.getElementById('brief-style').value, duration: document.getElementById('brief-duration').value,
+          platforms: [...state.selectedPlatforms], currentStage: 1, checklist: {}, status: 'IN_PROGRESS'
+        };
+        saveState(); playSfx('success'); renderBriefBanner(); updateTelemetry();
+        showToast('LYNIX AI workflow initialized!', 'emerald');
+      });
+
+      document.getElementById('quick-demo-btn').addEventListener('click', () => {
+        const demoTitle = '5 Free Open-Source AI Video Tools That Replace Paid Subscriptions (2026)';
+        document.getElementById('brief-title').value = demoTitle;
+        document.getElementById('brief-style').value = 'Fast-Paced Viral Hook';
+        document.getElementById('brief-duration').value = '45-60s (Universal Vertical)';
+        state.selectedPlatforms = ['tiktok', 'ig_reels', 'yt_shorts', 'linkedin'];
+        state.project = {
+          title: demoTitle, style: 'Fast-Paced Viral Hook', duration: '45-60s (Universal Vertical)',
+          platforms: ['tiktok', 'ig_reels', 'yt_shorts', 'linkedin'], currentStage: 1,
+          checklist: { s1_t1: true, s1_t2: true }, status: 'IN_PROGRESS'
+        };
+        saveState(); renderPlatformSelector(); renderBriefBanner(); updateTelemetry();
+        playSfx('success'); showToast('Sample production brief loaded!', 'emerald');
+      });
+
+      document.getElementById('go-to-workflow-btn').addEventListener('click', () => switchTab('workflow'));
+
+      document.getElementById('wf-prev-btn').addEventListener('click', () => {
+        if (state.project.currentStage > 1) { state.project.currentStage--; saveState(); renderWorkflow(); updateTelemetry(); playSfx('click'); }
+      });
+      document.getElementById('wf-next-btn').addEventListener('click', () => {
+        if (state.project.currentStage < 7) { state.project.currentStage++; saveState(); renderWorkflow(); updateTelemetry(); playSfx('click'); }
+      });
+      document.getElementById('wf-reset-btn').addEventListener('click', () => {
+        state.project.checklist = {}; state.project.currentStage = 1; state.project.status = 'IN_PROGRESS';
+        saveState(); renderWorkflow(); updateTelemetry(); playSfx('click'); showToast('Workflow reset to Stage 01.', 'amber');
+      });
+
+      document.getElementById('armory-search').addEventListener('input', (e) => { armoryQuery = e.target.value; renderArmory(); });
+      document.querySelectorAll('.armory-cat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playSfx('click'); armoryCat = btn.dataset.cat;
+          document.querySelectorAll('.armory-cat').forEach(b => {
+            const act = b.dataset.cat === armoryCat;
+            b.className = `armory-cat px-3 py-1.5 rounded-full text-xs font-medium border transition ${act ? 'border-sky-400 bg-sky-500/20 text-sky-200' : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:border-sky-400/40'}`;
+          });
+          renderArmory();
+        });
+      });
+
+      document.getElementById('toggle-safe-zone').addEventListener('change', renderSpecLab);
+      document.getElementById('toggle-whisper-sub').addEventListener('change', renderSpecLab);
+      document.getElementById('copy-ffmpeg-btn').addEventListener('click', () => copyText(document.getElementById('ffmpeg-command-box').textContent, 'FFmpeg command copied'));
+      document.getElementById('copy-whisper-btn').addEventListener('click', () => copyText('ffmpeg -i input.mp4 -vn -af "whisper=model=ggml-base.en.bin:language=en:queue=3:destination=out.srt:format=srt" -f null -', 'Whisper command copied'));
+
+      document.getElementById('approve-gate-btn').addEventListener('click', () => {
+        if (Number(document.getElementById('qa-avg-score').textContent) < 6) { showToast('Score is below 6.0 — revise edit first.', 'amber'); return; }
+        state.project.status = 'APPROVED'; saveState(); updateTelemetry(); playSfx('success');
+        showToast('PENDING_HUMAN_APPROVAL cleared — Approved!', 'emerald');
+      });
+
+      document.getElementById('add-lesson-btn').addEventListener('click', () => {
+        const inp = document.getElementById('lesson-input');
+        const val = inp.value.trim(); if (!val) return;
+        state.lessons.unshift(val); inp.value = '';
+        saveState(); renderLessons(); updateTelemetry(); playSfx('success');
+        showToast('Lesson saved to /lessons.md', 'emerald');
+      });
+      document.getElementById('lesson-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('add-lesson-btn').click(); });
+
+      document.getElementById('export-prompt-btn').addEventListener('click', () => {
+        const md = `# AGENT_BRAIN.md — LYNIX AI (3D Video Creator & Service Agent)\n\n${MASTER_SYSTEM_PROMPT}\n\n## Active Project\n- Title: ${state.project.title || 'Unset'}\n- Style: ${state.project.style}\n- Duration: ${state.project.duration}\n- Target Platforms: ${state.project.platforms.join(', ')}\n\n## Persistent Lessons (/lessons.md)\n${state.lessons.map((l, i) => `${i + 1}. ${l}`).join('\n')}\n`;
+        downloadFile('AGENT_BRAIN_lynix_ai.md', md, 'text/markdown;charset=utf-8');
+      });
+
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const wf = {
+          name: 'LYNIX AI — Unified 3D Service & Video Creator Workflow',
+          router: { primary: 'http://localhost:3001/v1/chat/completions', failover: 'https://router.huggingface.co/v1/chat/completions', temperatures: { creative: 0.7, qa: 0.3 } },
+          approval_gate: 'PENDING_HUMAN_APPROVAL',
+          platforms: state.project.platforms,
+          project: state.project,
+          stages: WORKFLOW_STAGES.map(s => ({ step: s.code, agent: s.agent, title: s.title, tools: s.tools })),
+          lessons: state.lessons
+        };
+        downloadFile('lynix_ai_workflow_n8n.json', JSON.stringify(wf, null, 2), 'application/json');
+      });
+
+      document.getElementById('copy-n8n-env-btn').addEventListener('click', () => {
+        copyText(`# LYNIX AI Router Config (.env template)\nPRIMARY_LLM_URL=http://localhost:3001/v1/chat/completions\nPRIMARY_LLM_MODEL=auto\nHF_ROUTER_URL=https://router.huggingface.co/v1/chat/completions\nHF_API_TOKEN=YOUR_HF_TOKEN_HERE\nQA_TEMPERATURE=0.3\nCREATIVE_TEMPERATURE=0.7\nAPPROVAL_GATE=PENDING_HUMAN_APPROVAL\n`, '.env template copied');
+      });
+
+      document.getElementById('copyEmbedBtn').addEventListener('click', () => {
+        copyText(document.getElementById('embedCode').textContent, 'LYNIX AI embed snippet copied');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPlatformSelector();
+      renderBriefBanner();
+      renderAgentTab();
+      renderWorkflow();
+      renderArmory();
+      renderSpecLab();
+      renderQA();
+      bindEvents();
+      applyLanguage(state.lang || 'en');
+      updateTelemetry();
+      startClock();
+      if (state.audioEnabled) document.getElementById('audio-icon').setAttribute('data-lucide', 'volume-2');
+      if (state.activeTab && state.activeTab !== 'hub') switchTab(state.activeTab);
+      if (window.lucide) lucide.createIcons();
+      requestAnimationFrame(animate);
+    });
+  })();
+  </script>
+</body>
+</html>
